@@ -1,0 +1,30 @@
+import * as API from './';
+import ENV from './env';
+//基地址
+let base = ENV.baseURLV1;
+export default {
+  //流程列表
+  workflowDefinitionList: params => {
+    return API.POST(`/workflow/${base}/definition/list`, params);
+  },
+  //流程新增
+  workflowDefinitionAdd: params => {
+    return API.POST(`/workflow/${base}/definition/new`, params);
+  },
+  //流程基础信息变更
+  workflowDefinitionUpdate: params => {
+    return API.POST(`/workflow/${base}/definition/update`, params);
+  },
+  //获取当前编辑中流程信息
+  getWorkflowDefinitionEdit: params => {
+    return API.GET(`/workflow/${base}/definition/edit`, params);
+  },
+  //工作流模型保存
+  workflowDefinitionModel: params => {
+    return API.POST(`/workflow/${base}/definition/model`, params);
+  },
+  //获取流程信息
+  getWorkflowDefinitionModel: params => {
+    return API.GET(`/workflow/${base}/definition/model`, params);
+  }
+};

@@ -1,0 +1,174 @@
+@import 'bpmn-js/dist/assets/bpmn-js.css';
+@import 'bpmn-js/dist/assets/diagram-js.css';
+@import 'bpmn-js/dist/assets/bpmn-font/css/bpmn-embedded.css';
+@import 'bpmn-js-properties-panel/dist/assets/properties-panel.css';
+@import 'bpmn-js-properties-panel/dist/assets/element-templates.css';
+@import 'diagram-js-minimap/assets/diagram-js-minimap.css';
+
+.workflow {
+  height: 100%;
+  background: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+
+  .header {
+    margin: 0 24px;
+    padding: 16px 0;
+    border-bottom: 1px solid #DCDEE0;
+    justify-content: end;
+
+    .ant-btn + .ant-btn {
+      margin-left: 8px;
+    }
+  }
+
+  .content {
+    flex: auto;
+    margin: 0 24px;
+    height: calc(100% - 69px - 26px);
+
+    .model {
+      width: 100%;
+      height: 100%;
+
+      .properties-panel {
+        height: 100%;
+        width: 288px;
+        overflow: auto;
+        box-shadow: 0 7px 12px 0 rgba(0, 0, 0, 0.15);
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        .ant-card-body {
+          padding: 24px;
+
+          .ant-form.ant-form-vertical {
+            .ant-form-item {
+              margin-bottom: 0;
+            }
+
+            .ant-form-item + .ant-form-item {
+              margin-top: 32px;
+            }
+
+            .ant-form-item-label {
+              font-family: @font-family-Medium;
+
+              label {
+                color: #000000;
+              }
+            }
+
+            .ant-form-item-control {
+              .ant-input[disabled] {
+                color: #A8ABB2;
+              }
+
+              .ant-radio-wrapper {
+                line-height: 38px;
+              }
+            }
+          }
+
+          .operation-btn {
+            .title {
+              font-family: @font-family-Medium;
+              color: #000000;
+              margin-bottom: 17px;
+
+              &.ant-form-item-required::before {
+                display: inline-block;
+                margin-right: 4px;
+                color: #ff4d4f;
+                font-size: 14px;
+                font-family: SimSun, sans-serif;
+                line-height: 1;
+                content: '*';
+              }
+            }
+
+            .ant-form-item {
+              justify-content: space-between;
+              margin-bottom: 0;
+
+              .ant-form-item-control {
+                .ant-form-item-control-input {
+                  justify-content: flex-end;
+
+                  .ant-form-item-control-input-content {
+                    flex-grow: 0;
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        .panel-message {
+          .message-title {
+            .message-label {
+              color: #000000;
+              font-family: @font-family-Medium;
+            }
+
+            .anticon {
+              color: #595959;
+              float: right;
+            }
+          }
+
+          .btn-trigger {
+            margin-bottom: 8px;
+          }
+
+          .anticon {
+            cursor: pointer
+          }
+
+          .trigger {
+            background: #F8F8F8;
+            padding: 8px 8px 17px 8px;
+
+            .trigger-padding {
+              margin-top: 16px;
+            }
+
+            .trigger-lebel {
+              color: #5D5D5D;
+            }
+
+            .trigger-value {
+              color: #303133
+            }
+
+            .trigger-tip {
+              overflow: hidden;
+              white-space: nowrap;
+              text-overflow: ellipsis;
+              word-break: keep-all;
+            }
+
+            .trigger-icon {
+              color: #909399;
+              text-align: right;
+              margin-top: 20px;
+            }
+          }
+        }
+      }
+
+      .djs-minimap {
+        div.toggle {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .footer {
+    height: 26px;
+    border-top: 1px solid #DCDEE0;
+  }
+}

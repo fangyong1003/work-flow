@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>信管系统</title>
+
+    <!-- 站点配置 -->
+    <script>
+      window.SITE_CONFIG = {};
+      window.SITE_CONFIG['version'] = 'v4.0.0';
+      window.SITE_CONFIG['nodeEnv'] = '<%= process.env.VUE_APP_NODE_ENV %>';
+      window.SITE_CONFIG['contentTabDefault'] = {             // 内容标签页默认属性对象
+        'name': '',        // 名称, 由 this.$route.name 自动赋值（默认，名称 === 路由名称 === 路由路径）
+        'params': {},      // 参数, 由 this.$route.params 自动赋值
+        'query': {},       // 查询参数, 由 this.$route.query 自动赋值
+        'permsNo': '',      // 菜单id（用于选中侧边栏菜单，与store.state.sidebarMenuActiveName进行匹配）
+        'parentPermsNo': '',  // 父级菜单id（和一级菜单-store.state.firstSidebarMenuActiveName，侧边栏菜单-store.state.sidebarMenuActiveName进行匹配）
+        'type': '',    //菜单类型，1-一级菜单,2-二级菜单,3-三级菜单,4-按钮
+        'title': '',       // 标题
+        'isTab': true,     // 是否通过tab展示内容?
+        'iframeURL': '',    // 是否通过iframe嵌套展示内容? (以http[s]://开头, 自动匹配)
+        'activeMenu': {},   //左侧选中菜单
+        'keepAlive': true,   //页面是否需要保留
+        'isShowSidebarMenu': true   //二级菜单是否展示
+      };
+      window.SITE_CONFIG['dynamicMenuRoutes'] = [];            // 动态(菜单)路由列表
+      window.SITE_CONFIG['dynamicMenuRoutesHasAdded'] = false; // 动态(菜单)路由是否已经添加的状态标示（用于判断是否需要重新拉取数据并进行动态添加操作）
+      window.SITE_CONFIG['autoLogin'] = false;                  // 默认登录
+    </script>
+</head>
+<body style="opacity: 0.9;">
+<div id="app"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
