@@ -8,6 +8,7 @@
       <a-button type="primary" @click="openModal('online')">上线</a-button>
       <a-button type="primary" @click="openModal('offline')">下线</a-button>
       <a-button @click="goBack(false)">关闭</a-button>
+      <a-button type="primary" @click="openXMLPreviewModel">预览</a-button>
     </a-row>
     <a-row class="content">
       <workflow-config-model ref="workflowConfigModelRef"/>
@@ -16,23 +17,27 @@
       <environment-outlined style="margin-right: 25px;" @click="minimapToggle"/>
       <table-outlined style="margin-right: 25px" @click="gridToggle"/>
     </a-row>
-    <workflow-enable ref="workflowEnableRef" @get-list="isQuery => goBack(isQuery)"/>
+    <workflow-config-enable ref="workflowEnableRef" @get-list="isQuery => goBack(isQuery)"/>
   </div>
 </template>
 
 <script setup>
-import {nextTick, ref, watch} from "vue";
+import {createVNode, nextTick, ref, watch} from "vue";
 import {EnvironmentOutlined, TableOutlined} from '@ant-design/icons-vue';
-import {message} from 'ant-design-vue';
+import {message, Modal} from 'ant-design-vue';
 import API from '@/api/workflow';
 import {hasBtnAuth} from "@/utils";
-import WorkflowEnable from "@/components/workflow/workflowEnable.vue";
+import WorkflowConfigEnable from "@/components/workflow/workflowConfigEnable.vue";
 import WorkflowConfigModel from "@/components/workflow/workflowConfigModel.vue";
 import {useStore} from "vuex";
 
 let store = useStore();
 let emit = defineEmits(['goBack']);
-let props = defineProps({visible: {type: Boolean, default: false}, record: {type: Object}});
+let props = defineProps({
+  visible: {type: Boolean, default: false},
+  record: {type: Object},
+  showType: {type: String, default: 'apply'}
+});
 let workflowEnableRef = ref();
 let workflowConfigModelRef = ref();
 let minimap = null;
@@ -101,6 +106,15 @@ function minimapToggle() {
 function gridToggle() {
   gridModule = store.state.bpmnModeler.modeler?.get('grid');
   gridModule && gridModule.toggle();
+}
+
+async function openXMLPreviewModel() {
+  let {xml} = await store.state.bpmnModeler.modeler.saveXML({format: true, preamble: true});
+  Modal.info({
+    width: 1500,
+    title: '',
+    content: createVNode('pre', {}, xml)
+  });
 }
 </script>
 

@@ -13,18 +13,21 @@ export function hasBtnAuth(authArr, authStr) {//判断按钮权限
   }
 }
 
-//授权审核状态
-export function formatAuthorizationStatus(status) {
-  switch (status) {
-    case '0':
-      return '未审核';
-    case '1':
-      return '待审核';
-    case '2':
-      return '已审核';
-    default:
-      return '未审核';
+/**
+ * 获取工作流节点
+ * @param task   工作流任务对象
+ * @param field  字段
+ * @param node   task下节点对象
+ * @returns {*}
+ */
+export function getWorkflowValue(task, field, node) {
+  let value;
+  if(node && task[node]) {
+    value = task[node][field];
+  } else {
+    value = task[field];
   }
+  return value;
 }
 
 //校验数字

@@ -72,7 +72,7 @@
             }
           }
 
-          .operation-btn {
+          .operation-form {
             .title {
               font-family: @font-family-Medium;
               color: #000000;
@@ -89,13 +89,29 @@
               }
             }
 
-            .ant-form-item {
+            .operation-form-item + .operation-form-item {
+              margin-top: 18px !important;
+            }
+
+            .operation-form-item {
               justify-content: space-between;
-              margin-bottom: 0;
+              height: 20px;
+              line-height: 20px;
+
+              .ant-form-item-label {
+                font-family: @font-family-Regular !important;
+                padding: 0;
+
+                label {
+                  height: 20px;
+                  color: #5D5D5D;
+                }
+              }
 
               .ant-form-item-control {
                 .ant-form-item-control-input {
                   justify-content: flex-end;
+                  min-height: 20px;
 
                   .ant-form-item-control-input-content {
                     flex-grow: 0;
@@ -106,8 +122,12 @@
           }
         }
 
-        .panel-message {
+        .panel-message, .operation-form-div {
           .message-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
             .message-label {
               color: #000000;
               font-family: @font-family-Medium;
@@ -115,7 +135,6 @@
 
             .anticon {
               color: #595959;
-              float: right;
             }
           }
 
@@ -125,6 +144,10 @@
 
           .anticon {
             cursor: pointer
+          }
+
+          .trigger + .trigger {
+            margin-top: 8px;
           }
 
           .trigger {

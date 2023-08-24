@@ -29,7 +29,9 @@
               </a>
               <a-button type="primary" @click="search">查询</a-button>
               <a-button @click="reset">重置</a-button>
-              <a-button type="primary" v-if="hasBtnAuth($route.meta.permissions, 'sys:workflow:button:add')" @click="edit('add')">新增</a-button>
+              <a-button type="primary" v-if="hasBtnAuth($route.meta.permissions, 'sys:workflow:button:add')"
+                        @click="edit('add')">新增
+              </a-button>
             </div>
           </a-form-item>
         </a-form>
@@ -50,6 +52,10 @@
     </template>
     <workflow-apply-edit ref="workflowApplyEditRef" @get-list="getList"/>
     <workflow-config :visible="toggle === 2" :record="currentSelectRecord" @go-back="isQuery => goBack(isQuery)"/>
+    <workflow-approval :visible="toggle === 3" :record="currentSelectRecord" :workflowDetail="workflowDetail"
+                       @go-back="isQuery => goBack(isQuery)"/>
+    <workflow-detail :visible="toggle === 4" :record="currentSelectRecord" :workflowDetail="workflowDetail"
+                     @go-back="isQuery => goBack(isQuery)"/>
   </div>
 </template>
 
@@ -64,9 +70,11 @@ import ActionButtons from "@/components/common/actionButtons.vue";
 import {useRoute} from "vue-router";
 import WorkflowApplyEdit from "@/components/workflow/workflowApplyEdit.vue";
 import WorkflowConfig from "@/views/modules/workflow/workflowConfig.vue";
+import WorkflowDetail from "@/components/workflow/workflowDetail.vue";
+import WorkflowApproval from "@/components/workflow/workflowApproval.vue";
 
 let route = useRoute();
-//1-流程创建，2-流程配置，3-流程查看，4-上/下线审核
+//1-流程创建，2-流程配置，3-上/下线审核，4-流程查看
 let toggle = ref(1);
 let queryFormRef = ref();
 let expand = ref(false);
@@ -149,7 +157,7 @@ let columns = [
   }
 ];
 let tableInfo = reactive({
-  dataSource: [{processName: '测试流程'}],
+  dataSource: [],
   total: 0,
   pageSize: 10,
   pageNum: 1,
@@ -165,7 +173,8 @@ let statusOptions = [
 ];
 let loading = ref(false);
 let workflowApplyEditRef = ref();
-let currentSelectRecord = ref();
+let currentSelectRecord = ref({});
+let workflowDetail = ref({});
 
 onMounted(() => {
   getList();
@@ -212,22 +221,39 @@ function edit(type, record) {
   }
 }
 
+function getDetail(record) {
+  return API.getWorkflowDefinitionEdit({id: record.id}).then(res => {
+    if (res.code === '000000') {
+      return res.data;
+    } else {
+      message.error(res.msg);
+    }
+  });
+}
+
 function openModal(record, type) {
   currentSelectRecord.value = record;
   //1-流程创建，2-流程配置，3-上/下线审核，4-流程查看
   if (type === 'config') {
     toggle.value = 2;
-  } else if (type === 'reCheck') {
-    toggle.value = 3;
-  } else if (type === 'detail') {
-    toggle.value = 4;
+  } else {
+    getWorkflowDefinitionModel(record).then(detail => {
+      if (detail) {
+        workflowDetail.value = detail;
+        if (type === 'reCheck') {
+          toggle.value = 3;
+        } else if (type === 'detail') {
+          toggle.value = 4;
+        }
+      }
+    });
   }
 }
 
-function getDetail(record) {
-  return API.getWorkflowDefinitionEdit({id: record.id}).then(res => {
+function getWorkflowDefinitionModel(record) {
+  return API.getWorkflowDefinitionModel({id: record.id}).then(res => {
     if (res.code === '000000') {
-      return res.data;
+      return res.data || {};
     } else {
       message.error(res.msg);
     }

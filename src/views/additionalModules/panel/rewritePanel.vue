@@ -1,37 +1,35 @@
 <!--流程配置-属性面板-->
 <template>
-  <div style="height: 100%">
-    <div v-if="!sidebarFold" class="properties-panel">
-      <div v-if="currentElementId">
-        <div class="right-trigger" @click="toggleCollapsed">
-          <right-outlined/>
-        </div>
-        <a-tabs v-model:activeKey="tabsActiveKey" @tabClick="tabClick">
-          <a-tab-pane tab="节点设置" key="1">
-            <a-card :bordered="false" class="ant-form-card">
-              <a-form layout="vertical" labelWrap :model="panelForm" :rules="rules">
-                <a-form-item name="taskNameZn" label="节点名称">
-                  <a-input v-model:value.trim="panelForm.taskNameZn" placeholder="请输入"
-                           :disabled="taskNameDisabled"></a-input>
-                </a-form-item>
-                <a-form-item name="taskDefKey" label="节点code码">
-                  <a-input v-model:value.trim="panelForm.taskDefKey" placeholder="根据节点名称对应英文字母生成唯一编码"
-                           disabled></a-input>
-                </a-form-item>
-              </a-form>
-              <template v-for="item in renderComponents" :key="item.key">
-                <component :is="item.component" :elementDetail="item.task" style="margin-top: 32px"
-                           :ref="el => setItemRefs(el, item.key)"/>
-              </template>
-            </a-card>
-          </a-tab-pane>
-          <a-tab-pane tab="消息设置" key="2" v-if="isShowMessage">
-            <rewrite-panel-message ref="rewritePanelMessageRef"
-                                   :message-trigger-btn-options="messageTriggerBtnOptions"
-                                   @refresh-message="item => refreshMessage(item)"/>
-          </a-tab-pane>
-        </a-tabs>
+  <div style="height: 100%" v-if="isPanelMessage">
+    <div v-if="!sidebarFold && currentElementId" class="properties-panel">
+      <div class="right-trigger" @click="toggleCollapsed">
+        <right-outlined/>
       </div>
+      <a-tabs v-model:activeKey="tabsActiveKey" @tabClick="tabClick">
+        <a-tab-pane tab="节点设置" key="1">
+          <a-card :bordered="false" class="ant-form-card">
+            <a-form layout="vertical" labelWrap :model="panelForm" :rules="rules" style="margin-bottom: 32px">
+              <a-form-item name="taskNameZn" label="节点名称:">
+                <a-input v-model:value.trim="panelForm.taskNameZn" placeholder="请输入"
+                         :disabled="taskNameDisabled"></a-input>
+              </a-form-item>
+              <a-form-item name="taskDefKey" label="节点code码:">
+                <a-input v-model:value.trim="panelForm.taskDefKey" placeholder="根据节点名称对应英文字母生成唯一编码"
+                         disabled></a-input>
+              </a-form-item>
+            </a-form>
+            <component :is="elementComponent[currentElementId].renderComponent.component"
+                       :elementDetail="elementComponent[currentElementId].task"
+                       ref="elementComponentRefs"
+                       @element-detail-change="elementValue => elementDetailChange(elementValue)"/>
+          </a-card>
+        </a-tab-pane>
+        <a-tab-pane tab="消息设置" key="2" v-if="isShowMessage">
+          <rewrite-panel-message ref="rewritePanelMessageRef"
+                                 :message-trigger-btn-options="messageTriggerBtnOptions"
+                                 @refresh-message="item => refreshMessage(item)"/>
+        </a-tab-pane>
+      </a-tabs>
     </div>
     <div class="left-trigger" v-if="sidebarFold && currentElementId" @click="toggleCollapsed">
       <left-outlined/>
@@ -45,12 +43,22 @@ import {markRaw, nextTick, ref} from "vue";
 import {debounce} from 'lodash-es';
 import {useStore} from "vuex";
 import {message} from "ant-design-vue";
-import {isEndEvent, isMessageStartEvent, isStartEvent, isUserTask} from '@/utils/bpmnDefinitionUtil';
+import {getBusinessObject} from 'bpmn-js/lib/util/ModelUtil';
+import {
+  isMessageStartEvent,
+  isStartEvent,
+  getEventType,
+  isSubprocess,
+  isSequenceFlowLabel
+} from '@/utils/bpmnDefinitionUtil';
 import RewritePanelMessage from "@/views/additionalModules/panel/rewritePanelMessage.vue";
 import StartEvent from "@/views/additionalModules/panel/element/startEvent.vue";
 import MessageEvent from "@/views/additionalModules/panel/element/messageEvent.vue";
 import EndEvent from "@/views/additionalModules/panel/element/endEvent.vue";
 import UserTask from "@/views/additionalModules/panel/element/userTask.vue";
+import ExclusiveGateway from "@/views/additionalModules/panel/element/exclusiveGateway.vue";
+import ServiceTask from "@/views/additionalModules/panel/element/ServiceTask.vue";
+import Subprocess from "@/views/additionalModules/panel/element/subprocess.vue";
 
 let props = defineProps({workflowDetail: {type: Object, default: {}}});
 let store = useStore();
@@ -67,13 +75,13 @@ let panelForm = ref({
   taskDefKey: ''
 });
 let currentElementId = ref('');
-let renderComponents = markRaw([]);
-let elementComponentRefs = ref({});
 let elementComponent = markRaw({});
+let elementComponentRefs = ref();
 let rewritePanelMessageRef = ref();
-let messageTriggerBtnOptions = ref([]);
+let messageTriggerBtnOptions = [];
 let taskNameDisabled = ref(false);
 let isShowMessage = ref(true);
+let isPanelMessage = ref(true);
 
 function init(modeler) {
   translate = modeler.get('translate');
@@ -92,31 +100,57 @@ function addListener(modeler) {
     setCurrentElement(newSelection[0] || null);
   });
 
-  // modeler.on('element.changed', ({element}) => {
-  //   // 保证 修改 "默认流转路径" 等类似需要修改多个元素的事件发生的时候，更新表单的元素与原选中元素不一致。
-  //   if (element && element.id === currentElementId.value) {
-  //     setCurrentElement(element);
-  //   }
-  // });
+  modeler.on('element.changed', ({element}) => {
+    if (isSequenceFlowLabel(element)) {
+      setSequenceFlow(element);
+    }
+  });
 
   modeler.on('shape.added', ({element}) => {
-    elementComponent[element.id] = {
-      element: element,
-      task: {},
-      renderComponents: []
-    };
-    let tasks = props.workflowDetail.tasks || [];
-    tasks.find(item => {
-      if (item?.taskDefKey === element.id) {
-        elementComponent[element.id].task = item;
+    if (element) {
+      if (isSequenceFlowLabel(element)) {
+        return;
       }
-    });
+      elementComponent[element.id] = {
+        element: element,
+        task: {},
+        renderComponent: {}
+      };
+      let tasks = props.workflowDetail.tasks || [];
+      tasks.find(item => {
+        if (item?.taskDefKey === element.id) {
+          elementComponent[element.id].task = item;
+        }
+      });
+    }
   });
 
   modeler.on('shape.removed', ({element}) => {
-    delete elementComponent[element.id];
+    if (element) {
+      delete elementComponent[element.id];
+    }
   });
 
+  modeler.on('connection.added', ({element}) => {
+    if (element) {
+      elementComponent[element.id] = {
+        element: element,
+        task: {}
+      };
+      let tasks = props.workflowDetail.tasks || [];
+      tasks.find(item => {
+        if (item?.taskDefKey === element.id) {
+          elementComponent[element.id].task = item;
+        }
+      });
+    }
+  });
+
+  modeler.on('connection.removed', ({element}) => {
+    if (element) {
+      delete elementComponent[element.id];
+    }
+  });
 }
 
 function reset() {
@@ -129,8 +163,7 @@ function reset() {
 }
 
 // 设置选中元素，更新 store
-const setCurrentElement = debounce((element) => {
-  let activatedElement = element;
+const setCurrentElement = debounce((activatedElement) => {
   tabsActiveKey.value = '1';
   if (!activatedElement) {
     reset();
@@ -142,13 +175,22 @@ const setCurrentElement = debounce((element) => {
   sidebarFold.value = false;
   store.dispatch('bpmnModeler/setElement', markRaw(activatedElement));
   currentElementId.value = activatedElement.id;
+
+  if (!elementComponent[activatedElement.id]) {
+    return;
+  }
   let task = elementComponent[activatedElement.id].task;
   if (Object.keys(task).length <= 0) {
+    let taskName = activatedElement.type.split(':')[1];
+    if (isMessageStartEvent(activatedElement)) {
+      taskName = 'MessageEvent';
+    }
     panelForm.value = {
-      taskName: activatedElement.type.split(':')[1],
-      taskNameZn: translate(activatedElement.type.split(':')[1]),
+      taskName: taskName,
+      taskNameZn: translate(taskName),
       taskDefKey: activatedElement.id
     };
+    elementComponent[activatedElement.id].task = panelForm.value;
   } else {
     panelForm.value = {
       taskName: task.taskName,
@@ -161,12 +203,16 @@ const setCurrentElement = debounce((element) => {
 }, 100);
 
 function setCurrentComponents(element) {
-  renderComponents.splice(0, renderComponents.length);
+  let renderComponent = {};
+  messageTriggerBtnOptions = [];
   taskNameDisabled.value = false;
   isShowMessage.value = true;
-  if (isStartEvent(element)) {
+  isPanelMessage.value = true;
+  if (getEventType(element, 'bpmn:SequenceFlow')) {
+    isPanelMessage.value = false;
+  } else if (isStartEvent(element)) {
     taskNameDisabled.value = true;
-    renderComponents.push({key: 'StartEvent', component: StartEvent, task: elementComponent[element.id].task});
+    renderComponent = {key: 'StartEvent', component: StartEvent};
     messageTriggerBtnOptions = [
       {value: '撤回', label: '撤回'},
       {value: '终止', label: '终止'}
@@ -174,22 +220,41 @@ function setCurrentComponents(element) {
   } else if (isMessageStartEvent(element)) {
     taskNameDisabled.value = true;
     isShowMessage.value = false;
-    renderComponents.push({
-      key: 'MessageEvent',
-      component: MessageEvent,
-      task: elementComponent[element.id].task
-    });
-  } else if (isEndEvent(element)) {
+    renderComponent = {key: 'MessageEvent', component: MessageEvent};
+  } else if (getEventType(element, 'bpmn:EndEvent')) {
     taskNameDisabled.value = true;
-    renderComponents.push({key: 'EndEvent', component: EndEvent, task: elementComponent[element.id].task});
-  } else if (isUserTask(element)) {
-    renderComponents.push({key: 'UserTask', component: UserTask, task: elementComponent[element.id].task});
+    renderComponent = {key: 'EndEvent', component: EndEvent};
+    messageTriggerBtnOptions = [{value: '转发', label: '转发'}];
+  } else if (getEventType(element, 'bpmn:UserTask')) {
+    renderComponent = {key: 'UserTask', component: UserTask};
     messageTriggerBtnOptions = [
       {value: '同意', label: '同意'},
       {value: '退回', label: '退回'}
     ];
+  } else if (getEventType(element, 'bpmn:ExclusiveGateway')) {
+    isShowMessage.value = false;
+    renderComponent = {key: 'ExclusiveGateway', component: ExclusiveGateway};
+  } else if (getEventType(element, 'bpmn:ParallelGateway')) {
+    isShowMessage.value = false;
+  } else if (getEventType(element, 'bpmn:ServiceTask')) {
+    isShowMessage.value = false;
+    renderComponent = {key: 'ServiceTask', component: ServiceTask};
+  } else if (isSubprocess(element)) {
+    isShowMessage.value = false;
+    renderComponent = {key: 'Subprocess', component: Subprocess};
   }
-  elementComponent[element.id].renderComponents = renderComponents;
+  if (Object.keys(renderComponent).length > 0) {
+    elementComponent[element.id].renderComponent = renderComponent;
+    nextTick(() => {
+      elementComponentRefs.value.init();
+    });
+  }
+}
+
+function setSequenceFlow(element) {
+  let businessObject = getBusinessObject(element);
+  let task = elementComponent[businessObject.id].task;
+  elementComponent[businessObject.id].task.config = {...task.config, sequenceFlow: {flowName: businessObject.name}};
 }
 
 function toggleCollapsed() {
@@ -205,37 +270,29 @@ function tabClick(targetKey) {
   }
 }
 
-function setItemRefs(el, key) {
-  elementComponentRefs.value[key] = el;
-}
-
 function refreshMessage(messageTriggers) {
-  let task = elementComponent[currentElementId].task;
+  let task = elementComponent[currentElementId.value].task;
   task.messageTriggers = [...messageTriggers.btnTrigger, ...messageTriggers.timeoutTrigger];
 }
 
+function elementDetailChange(panelForm) {
+  let task = elementComponent[currentElementId.value].task;
+  task.config = {...task.config, ...panelForm};
+}
+
 function getPanelInfo() {
+  debugger
   if (Object.keys(elementComponent).length <= 0) {
     message.info('请添加至少一个流程节点');
     return;
   }
   let tasks = [];
-  let config = {};
-  Object.keys(elementComponent).forEach(item => {
+  Object.values(elementComponent).forEach(item => {
     let task = Object.assign({}, item.task);
-    item.renderComponents.forEach(item => {
-      let elementValue = elementComponentRefs.value[item.key].getElementValue();
-      config = {...config, ...elementValue};
-    });
-    task.config = config;
-    tasks.push(task);
+    if (Object.assign(task).length > 0) {
+      tasks.push(task);
+    }
   });
-  // renderComponents.forEach(item => {
-  //   let elementValue = elementComponentRefs.value[item.key].getElementValue();
-  //   config = {...config, ...elementValue};
-  // });
-  // params.config = config;
-  // params.messageTriggers = rewritePanelMessageRef && rewritePanelMessageRef.value.getPanelMessage();
   return tasks;
 }
 
@@ -269,9 +326,19 @@ defineExpose({init, getPanelInfo});
       font-size: 12px;
     }
   }
+
+  .ant-tabs {
+    height: 100%;
+    overflow: auto;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
 
 .left-trigger {
+  height: 100%;
   width: 24px;
   background: #FFFFFF;
   box-shadow: 0 7px 12px 0 rgba(0, 0, 0, 0.15);

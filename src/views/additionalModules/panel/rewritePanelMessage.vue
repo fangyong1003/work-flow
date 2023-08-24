@@ -15,7 +15,7 @@
             </div>
             <div class="trigger-padding">
               <span class="trigger-lebel">提醒对象：</span>
-              <span class="trigger-value">{{ item.noticerTypes.join(',') }}</span>
+              <span class="trigger-value">{{ formatNoticerTypes(item.noticerTypes) }}</span>
             </div>
             <div class="trigger-padding">
               <span class="trigger-lebel">提醒方式：</span>
@@ -30,7 +30,7 @@
             <div class="trigger-icon">
               <edit-outlined style="padding-right: 13px" @click="() => triggerMessage('btn', item)"/>
               <delete-outlined style="padding-right: 13px" @click="deleteMessage('btn', index)"/>
-              <a-switch v-model:checked="item.enablePass"/>
+              <a-switch v-model:checked="item.enable"/>
             </div>
           </div>
         </template>
@@ -48,7 +48,7 @@
             </div>
             <div class="trigger-padding">
               <span class="trigger-lebel">提醒对象：</span>
-              <span class="trigger-value">{{ item.noticerTypes.join(',') }}</span>
+              <span class="trigger-value">{{ formatNoticerTypes(item.noticerTypes) }}</span>
             </div>
             <div class="trigger-padding">
               <span class="trigger-lebel">提醒方式：</span>
@@ -67,7 +67,7 @@
             <div class="trigger-icon">
               <edit-outlined style="padding-right: 13px" @click="() => triggerMessage('timeout', item)"/>
               <delete-outlined style="padding-right: 13px" @click="deleteMessage('timeout', index)"/>
-              <a-switch v-model:checked="item.enablePass"/>
+              <a-switch v-model:checked="item.enable"/>
             </div>
           </div>
         </template>
@@ -87,7 +87,7 @@ import MessageNotice from "@/components/workflow/messageNotice.vue";
 let props = defineProps({messageTriggerBtnOptions: {type: Array}});
 let emit = defineEmits(['refreshMessage']);
 let store = useStore();
-let messageTriggers = reactive({
+let messageTriggers = ref({
   btnTrigger: [],
   timeoutTrigger: []
 });
@@ -96,85 +96,72 @@ let messageType = ref('');
 let timeoutTriggerShow = ref(false);
 
 function init(currentElement) {
-  debugger
+  messageTriggers.value = {
+    btnTrigger: [],
+    timeoutTrigger: []
+  };
   let currentElementTask = currentElement.task;
   timeoutTriggerShow.value = currentElement.element.type === 'bpmn:UserTask';
   if (Object.keys(currentElementTask).length > 0) {
-    let messageTriggers = currentElementTask.messageTriggers || [];
-    messageTriggers.forEach(trigger => {
-      if (trigger.triggerValue === '按钮操作后') {
-        messageTriggers.btnTrigger.push(trigger);
-      } else if (trigger.triggerValue === '超时自动触发') {
-        messageTriggers.timeoutTrigger.push(trigger);
+    (currentElementTask.messageTriggers || []).forEach(trigger => {
+      if (trigger.triggerType === 'action') {
+        messageTriggers.value.btnTrigger.push(trigger);
+      } else if (trigger.triggerType === 'timeout') {
+        messageTriggers.value.timeoutTrigger.push(trigger);
       }
     });
   }
 }
+
 function triggerMessage(type, item) {
   messageType.value = type;
   messageNoticeRef && messageNoticeRef.value.openModal(type, item || {});
 }
+
 function deleteMessage(type, index) {
   if (type === 'btn') {
-    messageTriggers.btnTrigger.splice(index, 1);
+    messageTriggers.value.btnTrigger.splice(index, 1);
   } else {
-    messageTriggers.timeoutTrigger.splice(index, 1);
+    messageTriggers.value.timeoutTrigger.splice(index, 1);
   }
 }
+
 function refreshMessage(message) {
   if (messageType.value === 'btn') {
-    messageTriggers.btnTrigger.push(message);
+    messageTriggers.value.btnTrigger.push(message);
   } else {
-    messageTriggers.timeoutTrigger.push(message);
+    messageTriggers.value.timeoutTrigger.push(message);
   }
-  emit('refreshMessage', messageTriggers);
+  emit('refreshMessage', messageTriggers.value);
+}
+
+function formatNoticerTypes(noticerTypes) {
+  let noticerTypeLabels = [];
+  noticerTypes.forEach(item => {
+    switch (item) {
+      case 'oper':
+        noticerTypeLabels.push('指定人员');
+        break;
+      case 'group':
+        noticerTypeLabels.push('指定角色');
+        break;
+      case 'applier':
+        noticerTypeLabels.push('申请人');
+        break;
+      case 'all':
+        noticerTypeLabels.push('所有审批人');
+        break;
+      default:
+        noticerTypeLabels.push(item);
+        break;
+    }
+  });
+  return noticerTypeLabels.join(',');
 }
 
 defineExpose({init});
 </script>
 
 <style scoped lang="less">
-.properties-panel {
-  .right-trigger {
-    background: #FFFFFF;
-    border: 1px solid rgba(0, 21, 41, 0.12);
-    border-radius: 50px;
-    height: 22px;
-    width: 22px;
-    cursor: pointer;
-    transition: color 0.3s;
-    position: absolute;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 2;
-    right: 299px;
-    top: 50%;
 
-    &:hover {
-      border: 1px solid rgba(0, 21, 41, 1);
-    }
-
-    span {
-      color: #000000;
-      font-size: 12px;
-    }
-  }
-}
-
-.left-trigger {
-  width: 24px;
-  background: #FFFFFF;
-  box-shadow: 0 7px 12px 0 rgba(0, 0, 0, 0.15);
-  cursor: pointer;
-  padding-top: 8px;
-  display: flex;
-  justify-content: center;
-  margin-right: -24px;
-
-  span {
-    color: #000000;
-    font-size: 12px;
-  }
-}
 </style>

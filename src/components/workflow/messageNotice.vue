@@ -6,8 +6,8 @@
       <a-form ref="editFormRef" :model="editForm" :rules="rules" :label-col="{style: {width: '90px'}}" labelWrap>
         <a-row>
           <a-col :span="12">
-            <a-form-item name="triggerType" label="触发类型">
-              <a-input v-model:value.trim="editForm.triggerType" placeholder="请输入" disabled></a-input>
+            <a-form-item name="triggerTypeStr" label="触发类型">
+              <a-input v-model:value.trim="editForm.triggerTypeStr" placeholder="请输入" disabled></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="12" class="rightCol" v-if="messageType === 'btn'">
@@ -60,7 +60,7 @@
                 <a-select-option v-for="item in operatorOption" :value="item.operatorNo" :label="item.name"
                                  :key="item.operatorNo" :mobile="item.mobile">
                   <span :title="item.mobile ? (item.name + '(' + item.mobile + ')') : item.name">
-                   {{item.mobile ? `${item.name}(${item.mobile})` : item.name }}
+                   {{ item.mobile ? `${item.name}(${item.mobile})` : item.name }}
                   </span>
                 </a-select-option>
               </a-select>
@@ -114,6 +114,7 @@ let rules = reactive({
 });
 let editForm = ref({
   triggerType: '',
+  triggerTypeStr: '',
   triggerValue: '',
   noticerTypes: [],
   channels: [],
@@ -135,6 +136,7 @@ function openModal(type, detail) {
     nextTick(() => {
       editForm.value = {
         triggerType: detail.triggerType,
+        triggerTypeStr: detail.triggerType === 'action' ? '按钮操作后' : '超时自动触发',
         triggerValue: detail.triggerValue,
         noticerTypes: detail.noticerTypes,
         channels: detail.channels,
@@ -145,13 +147,15 @@ function openModal(type, detail) {
       };
     });
   } else {
-    editForm.value.triggerType = type === 'btn' ? '按钮操作后' : '超时自动触发';
+    editForm.value.triggerType = type === 'btn' ? 'action' : 'timeout';
+    editForm.value.triggerTypeStr = editForm.value.triggerType === 'action' ? '按钮操作后' : '超时自动触发';
   }
   getRoles();
 }
 
 function closeModal() {
   editFormRef.value.resetFields();
+  editForm.value.triggerType = '';
   confirmLoading.value = false;
   fetching.value = false;
   lastFetchId = 0;
@@ -161,8 +165,8 @@ function closeModal() {
 function submit() {
   let params = Object.assign({}, editForm.value);
   editFormRef.value.validate().then(() => {
-    emit('refreshMessage', params);
     closeModal();
+    emit('refreshMessage', params);
   }).catch(err => {
     console.log('error', err);
   });

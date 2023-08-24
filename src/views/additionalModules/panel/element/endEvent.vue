@@ -1,8 +1,8 @@
 <!--开始节点-->
 <template>
-  <a-form labelWrap :model="panelForm" :colon="false" class="operation-btn">
-    <div class="title ant-form-item-required">操作按钮</div>
-    <a-form-item name="enableRevoke" label="转发">
+  <a-form labelWrap :model="panelForm" class="operation-form">
+    <div class="title ant-form-item-required">操作按钮：</div>
+    <a-form-item name="enableRevoke" label="转发" class="operation-form-item">
       <a-switch v-model:checked="panelForm.enableApostille" checked-children="开" un-checked-children="关"/>
     </a-form-item>
   </a-form>
@@ -11,31 +11,27 @@
 <script setup>
 import {ref, watch} from "vue";
 import {useStore} from "vuex";
+import {getWorkflowValue} from "@/utils";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}});
+let emit = defineEmits(['elementDetailChange']);
 let store = useStore();
 let panelForm = ref({enableApostille: true});
 
-watch(() => props.elementDetail, (val) => {
-  init();
+watch(() => panelForm.value, (val) => {
+  emit('elementDetailChange', val);
 }, {
-  deep: true,
-  immediate: true
+  deep: true
 });
 
 function init() {
   if (Object.keys(props.elementDetail).length > 0) {
-    panelForm.value.enableApostille = getValue('enableApostille');
+    panelForm.value.enableApostille = getWorkflowValue(props.elementDetail, 'enableApostille', 'config');
+    if (panelForm.value.enableApostille === undefined) {
+      panelForm.value.enableApostille = true;
+    }
   }
 }
 
-function getValue(type) {
-  return (props.elementDetail.config && props.elementDetail.config[type]) || true;
-}
-
-function getElementValue() {
-  return panelForm.value;
-}
-
-defineExpose({getElementValue});
+defineExpose({init});
 </script>

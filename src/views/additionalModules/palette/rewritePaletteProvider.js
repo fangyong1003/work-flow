@@ -116,7 +116,7 @@ class RewritePaletteProvider extends PaletteProvider {
         create,
         'bpmn:ExclusiveGateway',
         'gateway',
-        'bpmn-icon-gateway-none',
+        'bpmn-icon-gateway-xor',
         translate('Create Gateway')
       ),
       'create.parallel-gateway': createAction(

@@ -20,9 +20,16 @@ axios.interceptors.request.use((config) => {
 axios.interceptors.response.use((response) => {
   if (response?.data) {
     if (response.data.code === '603103') {//登录过期处理
-      message.error("未登录或已失效，请重新登录");
+      if (timer === 0) {
+        message.error("未登录或已失效，请重新登录");
+        timer = setInterval(() => {
+          timer++;
+        }, 1000);//开始定时器
+      }
       router.push({path: '/login'});
     } else {
+      clearInterval(timer);
+      timer = 0;
       return response;
     }
   }
@@ -66,7 +73,7 @@ axios.interceptors.response.use((response) => {
         err.message = `连接出错(${err.response.status})!`;
     }
   } else {
-    if (timer == 0) {
+    if (timer === 0) {
       message.error("未登录或已失效，请重新登录");
       timer = setInterval(() => {
         timer++;

@@ -10,12 +10,17 @@ export function isMessageStartEvent(element) {
   return is(element, 'bpmn:StartEvent') && eventDefinitions && eventDefinitions.$type === 'bpmn:MessageEventDefinition';
 }
 
-export function isEndEvent(element) {
-  return is(element, 'bpmn:EndEvent');
+export function isSequenceFlowLabel(element) {
+  return is(element, 'bpmn:SequenceFlow') && element.type === 'label';
 }
 
-export function isUserTask(element) {
-  return is(element, 'bpmn:UserTask');
+export function getEventType(element, type) {
+  return is(element, type);
+}
+
+export function isSubprocess(element) {
+  let eventDefinitions = getEventDefinition(element);
+  return is(element, 'bpmn:SubProcess') && !eventDefinitions;
 }
 
 export function getEventDefinition(element) {

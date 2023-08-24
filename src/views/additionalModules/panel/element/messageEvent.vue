@@ -1,7 +1,7 @@
 <!--消息开始节点-->
 <template>
-  <a-form labelWrap :model="panelForm" :colon="false" class="operation-btn">
-    <a-form-item name="messageCode" label="消息编码">
+  <a-form layout="vertical" labelWrap :model="panelForm">
+    <a-form-item name="messageCode" label="消息编码:">
       <a-select v-model:value="panelForm.messageCode" placeholder="请选择" show-search
                 :filter-option="true" option-filter-prop="name">
         <a-select-option v-for="item in messageOptions" :value="item.messageCode" :label="item.name"
@@ -10,7 +10,7 @@
         </a-select-option>
       </a-select>
     </a-form-item>
-    <a-form-item name="applyRemark" label="申请说明">
+    <a-form-item name="applyRemark" label="申请说明:">
       <customerQuillEditor ref="quillEditorRef" v-model:content="panelForm.applyRemark"></customerQuillEditor>
     </a-form-item>
   </a-form>
@@ -20,10 +20,12 @@
 import {ref, watch} from "vue";
 import {useStore} from "vuex";
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
-import API from "@/api/workflow";
 import {message} from "ant-design-vue";
+import API from "@/api/workflow";
+import {getWorkflowValue} from "@/utils";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}});
+let emit = defineEmits(['elementDetailChange']);
 let store = useStore();
 let panelForm = ref({
   messageCode: '',
@@ -31,19 +33,16 @@ let panelForm = ref({
 });
 let messageOptions = ref([]);
 
-watch(() => props.elementDetail, (val) => {
-  debugger
-  init();
-  // getMessage();
+watch(() => panelForm.value, (val) => {
+  emit('elementDetailChange', val);
 }, {
-  deep: true,
-  immediate: true
+  deep: true
 });
 
 function init() {
   if (Object.keys(props.elementDetail).length > 0) {
-    panelForm.value.messageCode = getValue('messageCode');
-    panelForm.value.applyRemark = getValue('applyRemark');
+    panelForm.value.messageCode = getWorkflowValue(props.elementDetail, 'messageCode', 'config');
+    panelForm.value.applyRemark = getWorkflowValue(props.elementDetail, 'applyRemark', 'config') || '系统发起';
   }
 }
 
@@ -58,13 +57,5 @@ function getMessage() {
   });
 }
 
-function getValue(type) {
-  return props.elementDetail.config && props.elementDetail.config[type];
-}
-
-function getElementValue() {
-  return panelForm.value;
-}
-
-defineExpose({getElementValue});
+defineExpose({init});
 </script>

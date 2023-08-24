@@ -1,88 +1,52 @@
 <!--流程节点-人工审批-添加审批人-->
 <template>
-  <a-modal v-model:visible="visible" :keyboard="false" :maskClosable="false" :width="$store.state.dialogWidth"
+  <a-modal v-model:visible="visible" :keyboard="false" :maskClosable="false" :width="$store.state.dialogMinWidth"
            title="添加审批人" :confirmLoading="confirmLoading" @ok="submit" @cancel="closeModal">
     <a-card :bordered="false">
       <a-form ref="editFormRef" :model="editForm" :rules="rules" :label-col="{style: {width: '90px'}}" labelWrap>
         <a-row>
-          <a-col :span="12">
-            <a-form-item name="triggerType" label="触发类型">
-              <a-input v-model:value.trim="editForm.triggerType" placeholder="请输入" disabled></a-input>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12" class="rightCol" v-if="messageType === 'btn'">
-            <a-form-item name="triggerValue" label="触发按钮">
-              <a-select v-model:value="editForm.triggerValue" placeholder="请选择"
-                        :options="props.triggerBtnOptions"></a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12" class="rightCol" v-if="messageType === 'timeout'">
-            <a-form-item name="triggerValue" label="超时时间">
-              <a-input-number v-model:value="editForm.triggerValue"
-                              :min="0" :max="999" :precision="1"
-                              addon-after="小时"/>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item name="noticerTypes" label="提醒对象">
-              <a-select v-model:value="editForm.noticerTypes" placeholder="请选择" mode="multiple"
-                        @change="noticerTypesChange">
-                <a-select-option value="oper">指定人员</a-select-option>
-                <a-select-option value="group">指定角色</a-select-option>
-                <a-select-option value="applier">申请人</a-select-option>
-                <a-select-option value="all">所有审批人</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12" class="rightCol">
-            <a-form-item name="channels" label="提醒方式">
-              <a-checkbox-group v-model:value="editForm.channels" :options="channelsOptions"/>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12" v-if="messageType === 'timeout'">
-            <a-form-item name="triggerTimes" label="提醒次数">
-              <a-select v-model:value="editForm.triggerTimes" placeholder="请选择">
-                <a-select-option value="1">1次</a-select-option>
-                <a-select-option value="2">2次</a-select-option>
-                <a-select-option value="3">3次</a-select-option>
-                <a-select-option value="4">4次</a-select-option>
-                <a-select-option value="5">5次</a-select-option>
-                <a-select-option value="0">一直重复至审批完成</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="24" v-if="editForm.noticerTypes.join(',').includes('oper')">
-            <a-form-item name="operators" label="指定人员">
-              <a-select v-model:value="editForm.operators" placeholder="请输入" show-search mode="multiple"
-                        :filter-option="true" option-filter-prop="name"
-                        :not-found-content="fetching ? undefined : null"
-                        @search="handleSearch">
-                <a-select-option v-for="item in operatorOption" :value="item.operatorNo" :label="item.name"
-                                 :key="item.operatorNo" :mobile="item.mobile">
-                  <span :title="item.mobile ? (item.name + '(' + item.mobile + ')') : item.name">
-                   {{item.mobile ? `${item.name}(${item.mobile})` : item.name }}
-                  </span>
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="24" v-if="editForm.noticerTypes.join(',').includes('group')">
-            <a-form-item name="groups" label="指定角色">
-              <a-select v-model:value="editForm.groups" placeholder="请选择"
-                        show-search :filter-option="true" mode="multiple"
-                        option-filter-prop="name">
-                <a-select-option v-for="item in roleOption" :value="item.roleNo" :label="item.name"
-                                 :key="item.roleNo" :operatorName="item.operatorName">
-                  <span :title="item.operatorName ? (item.name + '(' + item.operatorName + ')') : item.name">
-                    {{ item.operatorName ? `${item.name}(${item.operatorName})` : item.name }}
-                  </span>
-                </a-select-option>
-              </a-select>
+          <a-col :span="24">
+            <a-form-item name="companyName" label="企业名称">
+              <a-input v-model:value.trim="editForm.companyName" placeholder="请输入" disabled></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item name="messageTemplate" label="提醒内容">
-              <a-input v-model:value.trim="editForm.messageTemplate" placeholder="请输入"></a-input>
+            <a-form-item name="assignType" label="审批人">
+              <a-select v-model:value="editForm.assignType" placeholder="请选择" :options="assignTypeOptions"
+                        @change="assignTypeChange"></a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="24" v-if="editForm.assignType === 'applicant'">
+            <a-form-item name="assignCode" label="指定人员">
+              <a-select v-model:value="editForm.assignCode" placeholder="请输入" show-search mode="multiple"
+                        :filter-option="true" option-filter-prop="name"
+                        :not-found-content="fetching ? undefined : null"
+                        :options="operatorOption"
+                        :field-names="{ label: 'name', value: 'operatorNo' }"
+                        @search="handleSearch"
+                        @select="(value, option) => assignCodeChange(value, option, 'applicant')"/>
+            </a-form-item>
+          </a-col>
+          <a-col :span="24" v-if="editForm.assignType === 'group'">
+            <a-form-item name="assignCode" label="指定角色">
+              <a-select v-model:value="editForm.assignCode" placeholder="请选择"
+                        show-search :filter-option="true" mode="multiple"
+                        option-filter-prop="name"
+                        @change="(value, option) => assignCodeChange(value, option, 'group')">
+                <a-select-option v-for="item in roleOption" :value="item.roleNo" :label="item.name"
+                                 :key="item.roleNo" :operatorName="item.operatorName">
+                  <span>{{ item.name }}</span>
+                </a-select-option>
+              </a-select>
+
+            </a-form-item>
+          </a-col>
+          <a-col :span="24" v-if="editForm.assignType === 'variable'">
+            <a-form-item name="variableCode" label="变量字段">
+              <a-select v-model:value="editForm.variableCode" placeholder="请选择"
+                        :field-names="{ label: 'name', value: 'code' }"
+                        :options="props.variables"
+                        @select="(value, option) => assignCodeChange(value, option, 'variable')"></a-select>
             </a-form-item>
           </a-col>
         </a-row>
@@ -92,66 +56,64 @@
 </template>
 
 <script setup>
-import {nextTick, reactive, ref} from "vue";
+import {onMounted, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import UserAPI from "@/api/user";
 import {debounce} from "lodash-es";
 
-let props = defineProps({triggerBtnOptions: {type: Array}});
+let props = defineProps({variables: {type: Array}});
 let emit = defineEmits(['refreshMessage']);
 let visible = ref(false);
-let messageType = ref('btn');
 let confirmLoading = ref(false);
 let editFormRef = ref();
 let rules = reactive({
-  triggerValue: [{required: true, message: '必填项'}],
-  noticerTypes: [{required: true, message: '必填项'}],
-  channels: [{required: true, message: '必填项'}],
-  operators: [{required: true, message: '必填项'}],
-  groups: [{required: true, message: '必填项'}],
-  messageTemplate: [{required: true, message: '必填项'}],
-  triggerTimes: [{required: true, message: '必填项'}]
+  companyName: [{required: true, message: '必填项'}],
+  assignType: [{required: true, message: '必填项'}],
+  assignCode: [{required: true, message: '必填项'}],
+  variableCode: [{required: true, message: '必填项'}]
 });
 let editForm = ref({
-  triggerType: '',
-  triggerValue: '',
-  noticerTypes: [],
-  channels: [],
-  operators: [],
-  groups: [],
-  messageTemplate: '',
-  triggerTimes: ''
+  companyName: '',
+  assignType: '',
+  assignCode: [],
+  assignCodeArr: [],
+  variableCode: '',
+  variableName: ''
 });
-let channelsOptions = ['企业微信', '短信'];
+let assignTypeOptions = [
+  {value: 'group', label: '指定角色'},
+  {value: 'applicant', label: '申请人'},
+  {value: 'assignee', label: '业务经理'},
+  // {value:'bizOwner',label:''},
+  {value: 'firstLevelDirector', label: '部门负责人(第1级)'},
+  {value: 'secondLevelDirector', label: '上级部门负责人(第2级)'},
+  {value: 'thirdLevelDirector', label: '第三级部门负责人'},
+  {value: 'fourthLevelDirector', label: '第四级部门负责人'},
+  {value: 'divisionDirector', label: '分管领导'},
+  {value: 'variable', label: '变量字段'}
+];
 let roleOption = ref([]);
 let operatorOption = ref([]);
 let fetching = ref(false);
 let lastFetchId = 0;
 
-function openModal(type, detail) {
-  messageType.value = type;
-  visible.value = true;
-  if (Object.keys(detail).length > 0) {
-    nextTick(() => {
-      editForm.value = {
-        triggerType: detail.triggerType,
-        triggerValue: detail.triggerValue,
-        noticerTypes: detail.noticerTypes,
-        channels: detail.channels,
-        operators: detail.operators || [],
-        groups: detail.groups || [],
-        messageTemplate: detail.messageTemplate,
-        triggerTimes: detail.triggerTimes || ''
-      };
-    });
-  } else {
-    editForm.value.triggerType = type === 'btn' ? '按钮操作后' : '超时自动触发';
-  }
+onMounted(() => {
   getRoles();
+});
+
+function openModal() {
+  visible.value = true;
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  editForm.value.companyName = userInfo.companyName;
+  // getRoles();
 }
 
 function closeModal() {
   editFormRef.value.resetFields();
+  editForm.value.assignCode = [];
+  editForm.value.assignCodeArr = [];
+  editForm.value.variableCode = '';
+  editForm.value.variableName = '';
   confirmLoading.value = false;
   fetching.value = false;
   lastFetchId = 0;
@@ -159,9 +121,8 @@ function closeModal() {
 }
 
 function submit() {
-  let params = Object.assign({}, editForm.value);
   editFormRef.value.validate().then(() => {
-    emit('refreshMessage', params);
+    emit('refreshMessage', editForm.value);
     closeModal();
   }).catch(err => {
     console.log('error', err);
@@ -200,12 +161,29 @@ let handleSearch = debounce((value) => {
   }
 }, 500);
 
-function noticerTypesChange(value) {
-  if (value.join(',').indexOf('oper') === -1) {
-    editForm.value.operators = [];
+function assignTypeChange() {
+  if (editForm.value.assignType === 'variable') {
+    editForm.value.variableCode = '';
+    editForm.value.variableName = '';
+  } else {
+    editForm.value.assignCode = [];
+    editForm.value.assignCodeArr = [];
   }
-  if (value.join(',').indexOf('group') === -1) {
-    editForm.value.groups = [];
+}
+
+function onChange(value, option) {
+  debugger
+  console.log(value, option);
+}
+
+function assignCodeChange(value, option, fieldName) {
+  debugger
+  if (fieldName === 'applicant') {
+    editForm.value.assignCodeArr = option;
+  } else if (fieldName === 'group') {
+    editForm.value.assignCodeArr = option;
+  } else if (fieldName === 'variable') {
+    editForm.value.variableName = option.label;
   }
 }
 
@@ -216,50 +194,4 @@ defineExpose({
 
 <style scoped lang="less">
 
-:deep(.ant-table:not(.ant-table-bordered)) {
-  .ant-table-thead > tr > th {
-    border-bottom: none;
-  }
-}
-
-:deep(.ant-table) {
-  .ant-table-thead > tr > th {
-    line-height: 20px;
-    padding: 8px 10px;
-    font-family: @font-family-Medium;
-    background: #F6FAFD;
-
-    &::before {
-      background-color: unset !important;
-    }
-  }
-
-  .ant-table-tbody > tr > td {
-    line-height: 36px;
-    padding: 0 10px;
-
-    &.ant-table-cell-fix-right {
-      padding-right: 10px;
-    }
-
-    .ant-input {
-      padding: 0;
-      border: none;
-    }
-
-    .ant-select {
-      width: 100%;
-
-      .ant-select-selector {
-        border: none;
-      }
-    }
-  }
-
-  .ant-table-cell {
-    a:not(:last-child) {
-      padding-right: 16px;
-    }
-  }
-}
 </style>

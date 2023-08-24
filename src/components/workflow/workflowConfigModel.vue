@@ -8,6 +8,7 @@
 
 <script setup>
 import BpmnModeler from 'bpmn-js/lib/Modeler';
+import BpmnViewer from 'bpmn-js/lib/Viewer'
 import RewritePaletteProvider from '@/views/additionalModules/palette';
 import RewritePanel from '@/views/additionalModules/panel/rewritePanel.vue';
 import CamundaBpmnModdle from 'camunda-bpmn-moddle/resources/camunda.json';
