@@ -13,23 +13,6 @@ export function hasBtnAuth(authArr, authStr) {//判断按钮权限
   }
 }
 
-/**
- * 获取工作流节点
- * @param task   工作流任务对象
- * @param field  字段
- * @param node   task下节点对象
- * @returns {*}
- */
-export function getWorkflowValue(task, field, node) {
-  let value;
-  if(node && task[node]) {
-    value = task[node][field];
-  } else {
-    value = task[field];
-  }
-  return value;
-}
-
 //校验数字
 export function validatorNumber(rule, value, callback, reg) {
   reg = reg ? reg : /^\d*(\.\d*)?$/;

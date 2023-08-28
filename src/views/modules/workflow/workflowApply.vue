@@ -15,11 +15,9 @@
           <a-form-item name="assignee" label="审批人">
             <a-input v-model:value.trim="tableInfo.queryForm.assignee" placeholder="请输入"></a-input>
           </a-form-item>
-          <template v-show="expand">
-            <a-form-item name="assignGroup" label="审批角色">
-              <a-input v-model:value.trim="tableInfo.queryForm.assignGroup" placeholder="请输入"></a-input>
-            </a-form-item>
-          </template>
+          <a-form-item name="assignGroup" label="审批角色" v-show="expand">
+            <a-input v-model:value.trim="tableInfo.queryForm.assignGroup" placeholder="请输入"></a-input>
+          </a-form-item>
           <a-form-item noStyle>
             <div class="ant-form-item-btn">
               <a @click="expand = !expand" class="ant-form-advanced-search">
@@ -50,7 +48,7 @@
                     :total="tableInfo.total" @pageChange="getList"></pagination>
       </a-card>
     </template>
-    <workflow-apply-edit ref="workflowApplyEditRef" @get-list="getList"/>
+    <workflow-apply-edit ref="workflowApplyEditRef" @get-list="getList" :roleOption="roleOption"/>
     <workflow-config :visible="toggle === 2" :record="currentSelectRecord" @go-back="isQuery => goBack(isQuery)"/>
     <workflow-approval :visible="toggle === 3" :record="currentSelectRecord" :workflowDetail="workflowDetail"
                        @go-back="isQuery => goBack(isQuery)"/>
@@ -63,11 +61,12 @@
 import {onMounted, reactive, ref, createVNode} from "vue";
 import {message} from 'ant-design-vue';
 import {DownOutlined, UpOutlined} from '@ant-design/icons-vue';
-import API from '@/api/workflow';
-import Pagination from "@/components/common/pagination.vue";
-import {hasBtnAuth} from "@/utils";
-import ActionButtons from "@/components/common/actionButtons.vue";
 import {useRoute} from "vue-router";
+import {hasBtnAuth} from "@/utils";
+import API from '@/api/workflow';
+import UserAPI from "@/api/user";
+import Pagination from "@/components/common/pagination.vue";
+import ActionButtons from "@/components/common/actionButtons.vue";
 import WorkflowApplyEdit from "@/components/workflow/workflowApplyEdit.vue";
 import WorkflowConfig from "@/views/modules/workflow/workflowConfig.vue";
 import WorkflowDetail from "@/components/workflow/workflowDetail.vue";
@@ -175,10 +174,23 @@ let loading = ref(false);
 let workflowApplyEditRef = ref();
 let currentSelectRecord = ref({});
 let workflowDetail = ref({});
+let roleOption = ref([]);
 
 onMounted(() => {
   getList();
+  getRoles();
 });
+
+function getRoles() {
+  UserAPI.getAllRoleList().then(res => {
+    if (res.code === '000000') {
+      roleOption.value = res.data || [];
+    } else {
+      roleOption.value = [];
+      message.error(res.msg);
+    }
+  });
+}
 
 function search() {
   tableInfo.pageNum = 1;

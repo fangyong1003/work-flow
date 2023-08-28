@@ -47,7 +47,7 @@
                 <a-select-option value="3">3次</a-select-option>
                 <a-select-option value="4">4次</a-select-option>
                 <a-select-option value="5">5次</a-select-option>
-                <a-select-option value="0">一直重复至审批完成</a-select-option>
+                <a-select-option value="inf">一直重复至审批完成</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -83,6 +83,10 @@
           <a-col :span="24">
             <a-form-item name="messageTemplate" label="提醒内容">
               <a-input v-model:value.trim="editForm.messageTemplate" placeholder="请输入"></a-input>
+              <div class="tip">
+                <div>标红处为变量字段，请与开发确认后填写</div>
+                <div>例：<span style="color: red">${userName} ${workflowItemName}</span> 请尽快完成处理！</div>
+              </div>
             </a-form-item>
           </a-col>
         </a-row>
@@ -92,7 +96,7 @@
 </template>
 
 <script setup>
-import {nextTick, reactive, ref} from "vue";
+import {nextTick, onMounted, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import UserAPI from "@/api/user";
 import {debounce} from "lodash-es";
@@ -121,13 +125,18 @@ let editForm = ref({
   operators: [],
   groups: [],
   messageTemplate: '',
-  triggerTimes: ''
+  triggerTimes: '',
+  enable: false
 });
 let channelsOptions = ['企业微信', '短信'];
 let roleOption = ref([]);
 let operatorOption = ref([]);
 let fetching = ref(false);
 let lastFetchId = 0;
+
+onMounted(() => {
+  getRoles();
+});
 
 function openModal(type, detail) {
   messageType.value = type;
@@ -143,19 +152,20 @@ function openModal(type, detail) {
         operators: detail.operators || [],
         groups: detail.groups || [],
         messageTemplate: detail.messageTemplate,
-        triggerTimes: detail.triggerTimes || ''
+        triggerTimes: detail.triggerTimes || '',
+        enable: detail.enable || false
       };
     });
   } else {
     editForm.value.triggerType = type === 'btn' ? 'action' : 'timeout';
     editForm.value.triggerTypeStr = editForm.value.triggerType === 'action' ? '按钮操作后' : '超时自动触发';
   }
-  getRoles();
 }
 
 function closeModal() {
   editFormRef.value.resetFields();
   editForm.value.triggerType = '';
+  editForm.value.enable = false;
   confirmLoading.value = false;
   fetching.value = false;
   lastFetchId = 0;
@@ -219,51 +229,9 @@ defineExpose({
 </script>
 
 <style scoped lang="less">
-
-:deep(.ant-table:not(.ant-table-bordered)) {
-  .ant-table-thead > tr > th {
-    border-bottom: none;
-  }
-}
-
-:deep(.ant-table) {
-  .ant-table-thead > tr > th {
-    line-height: 20px;
-    padding: 8px 10px;
-    font-family: @font-family-Medium;
-    background: #F6FAFD;
-
-    &::before {
-      background-color: unset !important;
-    }
-  }
-
-  .ant-table-tbody > tr > td {
-    line-height: 36px;
-    padding: 0 10px;
-
-    &.ant-table-cell-fix-right {
-      padding-right: 10px;
-    }
-
-    .ant-input {
-      padding: 0;
-      border: none;
-    }
-
-    .ant-select {
-      width: 100%;
-
-      .ant-select-selector {
-        border: none;
-      }
-    }
-  }
-
-  .ant-table-cell {
-    a:not(:last-child) {
-      padding-right: 16px;
-    }
-  }
+.tip {
+  color: rgba(0, 0, 0, 0.65);
+  line-height: 22px;
+  margin-top: 8px;
 }
 </style>

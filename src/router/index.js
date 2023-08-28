@@ -8,6 +8,19 @@ let routeAllPathToCompMap = import.meta.glob(['@/views/modules/**/*.vue']);
 // 页面路由(独立页面)
 export let pageRoutes = [
   {
+    path: '/redirect',
+    component: () => import('@/views/main.vue'),
+    name: 'redirect',
+    children: [
+      {
+        name: 'redirectSub',
+        path: '/redirect/:path(.*)',
+        component: () => import('@/views/redirect.vue')
+      }
+    ]
+  },
+  {path: '/login', component: () => import('@/views/login.vue'), name: 'login', meta: {title: '登录'}},
+  {
     path: '/404',
     component: () => import('@/views/404.vue'),
     name: '404',
@@ -21,19 +34,6 @@ export let pageRoutes = [
       next();
     }
   },
-  {
-    path: '/redirect',
-    component: () => import('@/views/main.vue'),
-    name: 'redirect',
-    children: [
-      {
-        name: 'redirectSub',
-        path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect.vue')
-      }
-    ]
-  },
-  {path: '/login', component: () => import('@/views/login.vue'), name: 'login', meta: {title: '登录'}}
 ];
 
 // 模块路由(基于主入口布局页面)
@@ -70,7 +70,7 @@ router.beforeEach((to, from, next) => {
   // if (to.meta.title) {// 修改标题
   //   document.title = to.meta.title;
   // }
-  if(to.path === '/login') {
+  if (to.path === '/login') {
     router.removeRoute('main');
     router.addRoute(moduleRoutes);
   }
@@ -86,6 +86,26 @@ router.beforeEach((to, from, next) => {
     if (window.localStorage.getItem('loginUserMsg') && JSON.parse(window.localStorage.getItem('loginUserMsg'))) {// 已登陆
       let menuList = window.localStorage.getItem('loginRouter') ? JSON.parse(window.localStorage.getItem('loginRouter')) : [];
       store.state.sidebarMenuList = menuList;
+      //todo
+      menuList.push({
+        "type": "1",
+        "status": "0",
+        "name": "工作流",
+        "parentPermsNo": "sys:znjf",
+        "permsNo": "sys:workflow",
+        "meta": [
+          "sys:workflow:button:add",
+          "sys:workflow:button:update",
+          "sys:workflow:button:config",
+          "sys:workflow:button:check",
+          "sys:workflow:button:view"
+        ],
+        "href": "/workflow",
+        "path": "views/modules/workflow/workflowApply",
+        "iconCls": "rule",
+        "sort": "4",
+        "tmenuSubordinateList": []
+      })
       fnAddDynamicMenuRoutes(menuList);
       next({...to, replace: true});
     } else {// 未登录

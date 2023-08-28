@@ -20,6 +20,7 @@
             </a-form>
             <component :is="elementComponent[currentElementId].renderComponent.component"
                        :elementDetail="elementComponent[currentElementId].task"
+                       :roleOption="roleOption"
                        ref="elementComponentRefs"
                        @element-detail-change="elementValue => elementDetailChange(elementValue)"/>
           </a-card>
@@ -34,12 +35,14 @@
     <div class="left-trigger" v-if="sidebarFold && currentElementId" @click="toggleCollapsed">
       <left-outlined/>
     </div>
+    <exclusive-gateway-condition ref="exclusiveGatewayConditionRef" @refresh-condition="item => refreshCondition(item)"
+                                 :variables="elementComponent[currentElementId].task.variables"/>
   </div>
 </template>
 
 <script setup>
 import {RightOutlined, LeftOutlined} from '@ant-design/icons-vue';
-import {markRaw, nextTick, ref} from "vue";
+import {markRaw, nextTick, onMounted, ref} from "vue";
 import {debounce} from 'lodash-es';
 import {useStore} from "vuex";
 import {message} from "ant-design-vue";
@@ -49,8 +52,9 @@ import {
   isStartEvent,
   getEventType,
   isSubprocess,
-  isSequenceFlowLabel
-} from '@/utils/bpmnDefinitionUtil';
+  isSequenceFlowLabel,
+  setNameValue
+} from '@/utils/bpmnUtil';
 import RewritePanelMessage from "@/views/additionalModules/panel/rewritePanelMessage.vue";
 import StartEvent from "@/views/additionalModules/panel/element/startEvent.vue";
 import MessageEvent from "@/views/additionalModules/panel/element/messageEvent.vue";
@@ -58,7 +62,9 @@ import EndEvent from "@/views/additionalModules/panel/element/endEvent.vue";
 import UserTask from "@/views/additionalModules/panel/element/userTask.vue";
 import ExclusiveGateway from "@/views/additionalModules/panel/element/exclusiveGateway.vue";
 import ServiceTask from "@/views/additionalModules/panel/element/ServiceTask.vue";
+import UserAPI from "@/api/user";
 import Subprocess from "@/views/additionalModules/panel/element/subprocess.vue";
+import ExclusiveGatewayCondition from "@/components/workflow/exclusiveGatewayCondition.vue";
 
 let props = defineProps({workflowDetail: {type: Object, default: {}}});
 let store = useStore();
@@ -82,6 +88,23 @@ let messageTriggerBtnOptions = [];
 let taskNameDisabled = ref(false);
 let isShowMessage = ref(true);
 let isPanelMessage = ref(true);
+let roleOption = ref([]);
+let exclusiveGatewayConditionRef = ref();
+
+onMounted(() => {
+  getRoles();
+});
+
+function getRoles() {
+  UserAPI.getAllRoleList().then(res => {
+    if (res.code === '000000') {
+      roleOption.value = res.data || [];
+    } else {
+      roleOption.value = [];
+      message.error(res.msg);
+    }
+  });
+}
 
 function init(modeler) {
   translate = modeler.get('translate');
@@ -101,8 +124,13 @@ function addListener(modeler) {
   });
 
   modeler.on('element.changed', ({element}) => {
-    if (isSequenceFlowLabel(element)) {
-      setSequenceFlow(element);
+    let businessObject = getBusinessObject(element);
+    if (elementComponent[businessObject.id] && businessObject.name) {
+      let task = elementComponent[businessObject.id].task;
+      task.taskNameZn = businessObject.name;
+      if (isSequenceFlowLabel(element)) {
+        task.config = {...task.config, sequenceFlow: {flowName: businessObject.name}};
+      }
     }
   });
 
@@ -191,10 +219,13 @@ const setCurrentElement = debounce((activatedElement) => {
       taskDefKey: activatedElement.id
     };
     elementComponent[activatedElement.id].task = panelForm.value;
+    if (getEventType(activatedElement, 'bpmn:UserTask')) {
+      setNameValue(activatedElement, panelForm.value.taskNameZn, store);
+    }
   } else {
     panelForm.value = {
       taskName: task.taskName,
-      taskNameZn: translate(task.taskName),
+      taskNameZn: task.taskNameZn,
       taskDefKey: task.taskDefKey
     };
   }
@@ -251,12 +282,6 @@ function setCurrentComponents(element) {
   }
 }
 
-function setSequenceFlow(element) {
-  let businessObject = getBusinessObject(element);
-  let task = elementComponent[businessObject.id].task;
-  elementComponent[businessObject.id].task.config = {...task.config, sequenceFlow: {flowName: businessObject.name}};
-}
-
 function toggleCollapsed() {
   sidebarFold.value = !sidebarFold.value;
 }
@@ -280,6 +305,11 @@ function elementDetailChange(panelForm) {
   task.config = {...task.config, ...panelForm};
 }
 
+function refreshCondition(sequenceFlow) {
+  let task = elementComponent[currentElementId.value].task;
+  task.config.sequenceFlow = {...task.config.sequenceFlow, ...sequenceFlow};
+}
+
 function getPanelInfo() {
   debugger
   if (Object.keys(elementComponent).length <= 0) {
@@ -289,7 +319,7 @@ function getPanelInfo() {
   let tasks = [];
   Object.values(elementComponent).forEach(item => {
     let task = Object.assign({}, item.task);
-    if (Object.assign(task).length > 0) {
+    if (Object.keys(task).length > 0) {
       tasks.push(task);
     }
   });

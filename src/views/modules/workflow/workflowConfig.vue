@@ -80,6 +80,7 @@ function processValidator() {
 async function save() {
   try {
     let {xml} = await store.state.bpmnModeler.modeler.saveXML();
+    console.log(xml)
     let submitInfo = workflowConfigModelRef.value.getSubmitInfo();
     if (!submitInfo) {
       return;

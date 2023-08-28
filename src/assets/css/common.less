@@ -147,6 +147,53 @@
   }
 }
 
+/**
+详情查看表格样式
+ */
+.ant-table-detail {
+  .ant-table {
+    .ant-table-thead > tr > th {
+      line-height: 20px;
+      padding: 8px 10px;
+      font-family: @font-family-Medium;
+      background: #F6FAFD;
+
+      &::before {
+        background-color: unset !important;
+      }
+    }
+
+    .ant-table-tbody > tr > td {
+      line-height: 36px;
+      padding: 0 10px;
+      color: #000000;
+
+      &.ant-table-cell-fix-right {
+        padding-right: 10px;
+      }
+
+      .ant-input {
+        padding: 0;
+        border: none;
+      }
+
+      .ant-select {
+        width: 100%;
+
+        .ant-select-selector {
+          border: none;
+        }
+      }
+    }
+
+    .ant-table-cell {
+      a:not(:last-child) {
+        padding-right: 16px;
+      }
+    }
+  }
+}
+
 .ant-pagination {
   .ant-pagination-options {
     .ant-pagination-options-quick-jumper {
@@ -265,40 +312,6 @@
     }
   }
 
-  .tableStyle {
-    border-collapse: collapse;
-    line-height: 24px;
-
-    &:last-child {
-      margin-bottom: 20px;
-    }
-
-    td {
-      border: @table-border;
-      padding: 6px 6px 6px 10px;
-      box-sizing: border-box;
-
-      p {
-        margin-bottom: 0;
-      }
-    }
-
-    td:nth-child(even) {
-      width: @table-even-width;
-      color: #000000;
-    }
-
-    td:nth-child(odd) {
-      background: #F6FAFD;
-      color: #595959;
-      width: @table-odd-width;
-    }
-
-    tr:only-child td[colspan='3'] {
-      width: calc(@table-even-width * 3);
-    }
-  }
-
   .tableTreeStyle {
     border-collapse: collapse;
     line-height: 40px;
@@ -348,7 +361,7 @@
 
 .tableStyle {
   border-collapse: collapse;
-  line-height: 20px;
+  line-height: 24px;
   width: 100%;
 
   &:last-child {

@@ -11,7 +11,7 @@
 <script setup>
 import {ref, watch} from "vue";
 import {useStore} from "vuex";
-import {getWorkflowValue} from "@/utils";
+import {getWorkflowValue} from "@/utils/bpmnUtil";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}});
 let emit = defineEmits(['elementDetailChange']);
@@ -26,9 +26,9 @@ watch(() => panelForm.value, (val) => {
 
 function init() {
   if (Object.keys(props.elementDetail).length > 0) {
-    panelForm.value.enableApostille = getWorkflowValue(props.elementDetail, 'enableApostille', 'config');
-    if (panelForm.value.enableApostille === undefined) {
-      panelForm.value.enableApostille = true;
+    let enableApostille = getWorkflowValue(props.elementDetail, 'enableApostille', 'config');
+    if (enableApostille !== undefined) {
+      panelForm.value.enableApostille = enableApostille;
     }
   }
 }

@@ -36,7 +36,7 @@
                         @search="handleSearch"/>
             </a-form-item>
           </a-col>
-          <a-col :span="24" v-if="editForm.type === 'num' || editForm.type === 'enum'">
+          <a-col :span="24" v-if="editForm.type === 'dropbox' || editForm.type === 'checkbox'">
             <a-form-item v-for="(item, index) in editForm.variables" :key="index"
                          :label="index === 0 ? '变量字段选项' : ''"
                          :name="['variables', index, 'options']">
@@ -80,8 +80,8 @@ let editForm = ref({
 let typeOptions = [
   {value: 'text', label: '文本'},
   {value: 'file', label: '附件'},
-  {value: 'num', label: '下拉框'},
-  {value: 'enum', label: '多选框'},
+  {value: 'dropbox', label: '下拉框'},
+  {value: 'checkbox', label: '多选框'},
   {value: 'employee', label: '选择员工'}
 ];
 let operatorOption = ref([]);

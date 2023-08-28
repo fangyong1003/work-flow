@@ -29,7 +29,6 @@
 import {nextTick, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import UserAPI from "@/api/user";
-import {debounce} from "lodash-es";
 
 let emit = defineEmits(['refreshMessage']);
 let visible = ref(false);

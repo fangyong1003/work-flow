@@ -1,14 +1,18 @@
 <!--工作流-查看-最新版本-->
 <template>
-  <a-tabs v-model:activeKey="tabsActiveKey" @tabClick="tabClick">
-    <a-row class="header" v-if="props.showType === 'approval'">
-      <a-button type="primary" @click="handleOperation('pass')">通过</a-button>
-      <a-button type="primary" @click="handleOperation('reject')">不通过</a-button>
-      <a-button @click="goBack(false)">关闭</a-button>
-    </a-row>
+  <a-tabs v-model:activeKey="tabsActiveKey" @tabClick="tabClick"
+          :class="[{'detail-version': props.showType !== 'approval'}]"
+          :type="props.showType !== 'approval' ? 'card' : 'line'">
+    <template #rightExtra>
+      <a-row class="header" v-if="props.showType === 'approval'">
+        <a-button type="primary" @click="handleOperation('pass')">通过</a-button>
+        <a-button type="primary" @click="handleOperation('reject')">不通过</a-button>
+        <a-button @click="goBack(false)">关闭</a-button>
+      </a-row>
+    </template>
     <a-tab-pane key="1" tab="流程信息">
       <a-card :bordered="false">
-        <table class="tableStyle">
+        <table class="tableStyle" :style="{marginBottom: props.workflowDetail.variables.length > 0 ? '16px' : 0}">
           <tr>
             <td>审核类型</td>
             <td colspan="3">{{ props.workflowDetail.type }}</td>
@@ -27,7 +31,7 @@
             <td>部分人员可发起</td>
             <td>{{ props.workflowDetail.limit }}</td>
             <td>可发起角色</td>
-            <td>{{ props.workflowDetail.limitGroups.join(',') }}</td>
+            <td>{{ props.workflowDetail.limitGroups && props.workflowDetail.limitGroups.join(',') }}</td>
           </tr>
           <tr>
             <td>有无变量</td>
@@ -38,9 +42,10 @@
             <td colspan="3" v-html="props.workflowDetail.applyRemark"></td>
           </tr>
         </table>
-        <a-table v-if="props.workflowDetail.variables.length > 0"
+        <a-table v-if="props.workflowDetail.variables.length > 0" bordered
                  :data-source="props.workflowDetail.variables" :columns="variablesColumns"
-                 :row-key="record => record.code" :pagination="false" :scroll="{x: 'max-content'}">
+                 :row-key="record => record.code" :pagination="false" :scroll="{x: 'max-content'}"
+                 class="ant-table-detail">
         </a-table>
         <!--            <table class="tableStyle" v-if="props.workflowDetail.variables.length > 0">-->
         <!--              <tr>-->
@@ -90,17 +95,20 @@ let variablesColumns = [
   {
     title: '变量名称',
     dataIndex: 'name',
-    key: 'name'
+    key: 'name',
+    align: 'center'
   },
   {
     title: '变量编码',
     dataIndex: 'code',
-    key: 'code'
+    key: 'code',
+    align: 'center'
   },
   {
     title: '变量类型',
     dataIndex: 'type',
-    key: 'type'
+    key: 'type',
+    align: 'center'
   }
 ];
 let editForm = ref({remark: ''});
@@ -141,5 +149,47 @@ defineExpose({});
 </script>
 
 <style scoped lang="less">
+.detail-version {
+  :deep(.ant-tabs-nav) {
+    margin: 16px 0;
 
+    &::before {
+      border: none;
+    }
+
+    .ant-tabs-tab {
+      padding: 5px 16px;
+      background: #FFFFFF;
+
+      &.ant-tabs-tab-active {
+        background: #2193F7;
+        border-bottom-color: #f0f0f0;
+
+        .ant-tabs-tab-btn {
+          color: #FFFFFF;
+        }
+      }
+
+      &:first-child {
+        border-radius: 4px 0 0 4px;
+        border-right: unset;
+      }
+
+      &:nth-child(2) {
+        border-radius: 0 4px 4px 0;
+        border-left: unset;
+      }
+    }
+
+    .ant-tabs-tab + .ant-tabs-tab {
+      margin-left: 0;
+    }
+  }
+
+  :deep(.ant-tabs-content-holder) {
+    .ant-card-body {
+      padding: 0;
+    }
+  }
+}
 </style>

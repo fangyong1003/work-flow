@@ -115,7 +115,7 @@
     <a-form-item name="sensitiveGroups" label="脱敏可见角色:">
       <a-select v-model:value="panelForm.sensitiveGroups" placeholder="请选择" show-search
                 :field-names="{ label: 'name', value: 'roleNo' }" mode="multiple"
-                :filter-option="true" option-filter-prop="name" :options="roleOption"/>
+                :filter-option="true" option-filter-prop="name" :options="props.roleOption"/>
     </a-form-item>
   </a-form>
   <approver-add ref="approverAddRef" @refresh-message="item => refreshMessage(item)" :variables="task.variables"/>
@@ -129,12 +129,12 @@ import {reactive, ref, watch} from "vue";
 import {useStore} from "vuex";
 import {message} from "ant-design-vue";
 import UserAPI from "@/api/user";
-import {getWorkflowValue} from "@/utils";
+import {getWorkflowValue} from "@/utils/bpmnUtil";
 import ApproverAdd from '@/components/workflow/approverAdd.vue';
 import CustomFormAdd from "@/components/workflow/customFormAdd.vue";
 import VariablesAdd from "@/components/workflow/variablesAdd.vue";
 
-let props = defineProps({elementDetail: {type: Object}, default: {}});
+let props = defineProps({elementDetail: {type: Object, default: {}}, roleOption: {type: Array, default: []}});
 let emit = defineEmits(['elementDetailChange']);
 let store = useStore();
 let variables = ref([]);
@@ -164,7 +164,6 @@ let taskTypeOptions = ref([
   {value: '多人并签', label: '多人并签'},
   {value: '多人顺序签', label: '多人顺序签'}
 ]);
-let roleOption = ref([]);
 let modalType = ref('');
 let approverAddRef = ref();
 let customFormRef = ref();
@@ -177,29 +176,20 @@ watch(() => panelForm.value, (val) => {
 });
 
 function init() {
-  if (Object.keys(props.elementDetail).length > 0) {
-    panelForm.value.taskType = getWorkflowValue(props.elementDetail, 'taskType', 'config') || '排他审批';
-    panelForm.value.enablePass = getWorkflowValue(props.elementDetail, 'enablePass', 'config');
-    if (panelForm.value.enablePass === undefined) {
-      panelForm.value.enablePass = true;
+  if (Object.keys(props.elementDetail).length > 0 && props.elementDetail.config) {
+    let taskType = getWorkflowValue(props.elementDetail, 'taskType', 'config');
+    if (taskType !== undefined) {
+      panelForm.value.taskType = taskType;
     }
-    panelForm.value.enableReturn = getWorkflowValue(props.elementDetail, 'enableReturn', 'config');
-    if (panelForm.value.enableReturn === undefined) {
-      panelForm.value.enableReturn = true;
+    let enablePass = getWorkflowValue(props.elementDetail, 'enablePass', 'config');
+    if (enablePass !== undefined) {
+      panelForm.value.enablePass = enablePass;
+    }
+    let enableReturn = getWorkflowValue(props.elementDetail, 'enableReturn', 'config');
+    if (enableReturn !== undefined) {
+      panelForm.value.enableReturn = enableReturn;
     }
   }
-  getRoles();
-}
-
-function getRoles() {
-  UserAPI.getAllRoleList().then(res => {
-    if (res.code === '000000') {
-      roleOption.value = res.data || [];
-    } else {
-      roleOption.value = [];
-      message.error(res.msg);
-    }
-  });
 }
 
 function openModal(type, detail) {
@@ -226,15 +216,13 @@ function deleteVariables(type, index, params) {
 function formatTypes(type) {
   type.forEach(item => {
     switch (item) {
-        // case 'num':
-        //   return '数字';
       case 'text':
         return '文本';
       case 'file':
         return '附件';
-      case 'num':
+      case 'dropbox':
         return '下拉框';
-      case 'enum':
+      case 'checkbox':
         return '多选框';
       case 'employee':
         return '选择员工';
@@ -266,7 +254,7 @@ function refreshMessage(item) {
     }
     task.assignRules.push(params);
   } else if (modalType.value === 'customForm') {
-    task.customForm = {type: item.type, id: item.id};
+    task.customForm = {type: item.type, code: item.code};
   } else if (modalType.value === 'variables') {
     task.variables.push({
       code: item.code,

@@ -14,7 +14,7 @@
 <script setup>
 import {ref, watch} from "vue";
 import {useStore} from "vuex";
-import {getWorkflowValue} from "@/utils";
+import {getWorkflowValue} from "@/utils/bpmnUtil";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}});
 let emit = defineEmits(['elementDetailChange']);
@@ -32,13 +32,13 @@ watch(() => panelForm.value, (val) => {
 
 function init() {
   if (Object.keys(props.elementDetail).length > 0) {
-    panelForm.value.enableRevoke = getWorkflowValue(props.elementDetail, 'enableRevoke', 'config');
-    if (panelForm.value.enableRevoke === undefined) {
-      panelForm.value.enableRevoke = true;
+    let enableRevoke = getWorkflowValue(props.elementDetail, 'enableRevoke', 'config');
+    if (enableRevoke !== undefined) {
+      panelForm.value.enableRevoke = enableRevoke;
     }
-    panelForm.value.enableTerminate = getWorkflowValue(props.elementDetail, 'enableTerminate', 'config');
-    if (panelForm.value.enableTerminate === undefined) {
-      panelForm.value.enableTerminate = true;
+    let enableTerminate = getWorkflowValue(props.elementDetail, 'enableTerminate', 'config');
+    if (enableRevoke !== undefined) {
+      panelForm.value.enableTerminate = enableTerminate;
     }
   }
 }

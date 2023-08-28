@@ -30,8 +30,8 @@
           </a-col>
           <a-col :span="24" v-if="editForm.limit">
             <a-form-item name="limitGroups" label="请选择可发起角色">
-              <a-select v-model:value="editForm.limitGroups" placeholder="请选择" :options="roleOption" show-search
-                        :field-names="{ label: 'name', value: 'roleNo' }" mode="multiple"
+              <a-select v-model:value="editForm.limitGroups" placeholder="请选择" :options="props.roleOption"
+                        show-search :field-names="{ label: 'name', value: 'roleNo' }" mode="multiple"
                         :filter-option="true" option-filter-prop="name"/>
             </a-form-item>
           </a-col>
@@ -44,7 +44,7 @@
         <a-col :span="24" style="margin-bottom: 20px">
           <a-table bordered :data-source="dataSource" :columns="columns"
                    :scroll="{x: 'max-content'}" :pagination="false"
-                   v-if="dataSource.length > 0">
+                   v-if="dataSource.length > 0" class="ant-table-detail">
             <template #bodyCell="{ record, column, index }">
               <template v-if="column.dataIndex === 'name'">
                 <a-input size="small" v-model:value="record.name" placeholder="请输入" :key="column.dataIndex+index"/>
@@ -54,9 +54,8 @@
               </template>
               <template v-if="column.dataIndex === 'type'">
                 <a-select v-model:value="record.type" placeholder="请选择" allow-clear size="small"
-                          :key="column.dataIndex+index">
-                  <a-select-option value="1">数字</a-select-option>
-                  <a-select-option value="2">字符串</a-select-option>
+                          :key="column.dataIndex+index" disabled>
+                  <a-select-option value="text">字符串</a-select-option>
                 </a-select>
               </template>
               <template v-else-if="column.dataIndex === 'operation'">
@@ -74,8 +73,8 @@
 import {nextTick, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import API from '@/api/workflow';
-import UserAPI from "@/api/user";
 
+let props = defineProps({roleOption: {type: Array, default: []}});
 let emit = defineEmits(['getList']);
 let visible = ref(false);
 let modalType = ref('add');
@@ -95,7 +94,6 @@ let editForm = ref({
   limit: false,
   limitGroups: []
 });
-let roleOption = ref([]);
 let columns = [
   {
     title: '变量名称',
@@ -142,7 +140,6 @@ function openModal(type, detail) {
       dataSource.value = detail.variables;
     });
   }
-  getRoles();
 }
 
 function closeModal() {
@@ -176,17 +173,6 @@ function submit() {
   });
 }
 
-function getRoles() {
-  UserAPI.getAllRoleList().then(res => {
-    if (res.code === '000000') {
-      roleOption.value = res.data || [];
-    } else {
-      roleOption.value = [];
-      message.error(res.msg);
-    }
-  });
-}
-
 function limitChange(event) {
   if (!event.target.checked) {
     editForm.value.limitGroups = [];
@@ -194,7 +180,7 @@ function limitChange(event) {
 }
 
 function addVariable() {
-  dataSource.value.push({name: '', code: '', type: ''});
+  dataSource.value.push({name: '', code: '', type: 'text'});
 }
 
 function deleteTableCell(index) {
@@ -219,47 +205,6 @@ defineExpose({
 :deep(.ant-table:not(.ant-table-bordered)) {
   .ant-table-thead > tr > th {
     border-bottom: none;
-  }
-}
-
-:deep(.ant-table) {
-  .ant-table-thead > tr > th {
-    line-height: 20px;
-    padding: 8px 10px;
-    font-family: @font-family-Medium;
-    background: #F6FAFD;
-
-    &::before {
-      background-color: unset !important;
-    }
-  }
-
-  .ant-table-tbody > tr > td {
-    line-height: 36px;
-    padding: 0 10px;
-
-    &.ant-table-cell-fix-right {
-      padding-right: 10px;
-    }
-
-    .ant-input {
-      padding: 0;
-      border: none;
-    }
-
-    .ant-select {
-      width: 100%;
-
-      .ant-select-selector {
-        border: none;
-      }
-    }
-  }
-
-  .ant-table-cell {
-    a:not(:last-child) {
-      padding-right: 16px;
-    }
   }
 }
 </style>

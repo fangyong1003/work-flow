@@ -33,7 +33,7 @@ export default {
   },
   //流程修改历史列表
   workflowDefinitionHistoryList: params => {
-    return API.POST(`/workflow/${base}/definition/history`, params);
+    return API.GET(`/workflow/${base}/definition/history`, params);
   },
   //获取流程历史信息
   getWorkflowDefinitionHistory: params => {
@@ -42,5 +42,21 @@ export default {
   //流程变更审核
   approvalWorkflowDefinition: params => {
     return API.GET(`/workflow/${base}/definition/approval`, params);
+  },
+  //定制页面列表
+  workflowFormList: params => {
+    return API.POST(`/workflow/${base}/form/list`, params);
+  },
+  //定制页面新增/修改
+  workflowFormModify: params => {
+    return API.POST(`/workflow/${base}/form/add`, params);
+  },
+  //定制页面删除
+  workflowFormDelete: params => {
+    return API.POST(`/workflow/${base}/form/delete`, params);
+  },
+  //表单是否关联
+  workflowFormUsing: params => {
+    return API.POST(`/workflow/${base}/form/using`, params);
   },
 };

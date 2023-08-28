@@ -127,23 +127,23 @@ class RewritePaletteProvider extends PaletteProvider {
         'bpmn-icon-gateway-parallel',
         translate('Parallel Gateway')
       ),
-      'create.service-task': createAction(
-        elementFactory,
-        create,
-        'bpmn:ServiceTask',
-        'activity',
-        'bpmn-icon-service-task',
-        translate('Service Task')
-      ),
-      'create.subprocess-expanded': {
-        group: 'activity',
-        className: 'bpmn-icon-subprocess-expanded',
-        title: translate('Sub Process'),
-        action: {
-          dragstart: createSubprocess,
-          click: createSubprocess
-        }
-      }
+      // 'create.service-task': createAction(
+      //   elementFactory,
+      //   create,
+      //   'bpmn:ServiceTask',
+      //   'activity',
+      //   'bpmn-icon-service-task',
+      //   translate('Service Task')
+      // ),
+      // 'create.subprocess-expanded': {
+      //   group: 'activity',
+      //   className: 'bpmn-icon-subprocess-expanded',
+      //   title: translate('Sub Process'),
+      //   action: {
+      //     dragstart: createSubprocess,
+      //     click: createSubprocess
+      //   }
+      // }
     });
 
     return actions;

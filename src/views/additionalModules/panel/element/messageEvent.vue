@@ -22,7 +22,7 @@ import {useStore} from "vuex";
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 import {message} from "ant-design-vue";
 import API from "@/api/workflow";
-import {getWorkflowValue} from "@/utils";
+import {getWorkflowValue} from "@/utils/bpmnUtil";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}});
 let emit = defineEmits(['elementDetailChange']);

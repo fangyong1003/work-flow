@@ -19,7 +19,7 @@
 <script setup>
 import {ref, watch} from "vue";
 import {useStore} from "vuex";
-import {getWorkflowValue} from "@/utils";
+import {getWorkflowValue} from "@/utils/bpmnUtil";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}});
 let emit = defineEmits(['elementDetailChange']);
@@ -45,9 +45,18 @@ watch(() => panelForm.value, (val) => {
 
 function init() {
   if (Object.keys(props.elementDetail).length > 0) {
-    panelForm.value.requestPath = getWorkflowValue(props.elementDetail, 'requestPath', 'config');
-    panelForm.value.requestType = getWorkflowValue(props.elementDetail, 'requestType', 'config');
-    panelForm.value.call = getWorkflowValue(props.elementDetail, 'call', 'config');
+    let requestPath = getWorkflowValue(props.elementDetail, 'requestPath', 'config');
+    if (requestPath !== undefined) {
+      panelForm.value.requestPath = requestPath;
+    }
+    let requestType = getWorkflowValue(props.elementDetail, 'requestType', 'config');
+    if (requestType !== undefined) {
+      panelForm.value.taskType = requestType;
+    }
+    let call = getWorkflowValue(props.elementDetail, 'call', 'config');
+    if (call !== undefined) {
+      panelForm.value.call = call;
+    }
   }
 }
 
