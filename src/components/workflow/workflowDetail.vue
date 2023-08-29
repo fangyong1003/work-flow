@@ -3,7 +3,8 @@
   <div v-if="props.visible" class="workflow-detail">
     <a-tabs v-model:activeKey="tabsActiveKey" @tabClick="tabClick">
       <a-tab-pane key="1" tab="最新版本">
-        <workflow-detail-version :record="props.record" :workflowDetail="props.workflowDetail"/>
+        <workflow-detail-version ref="WorkflowDetailVersionRef" :record="props.record"
+                                 :workflowDetail="props.workflowDetail"/>
       </a-tab-pane>
       <a-tab-pane key="2" tab="版本记录">
         <workflow-detail-history-version ref="historyVersionRef" :record="props.record"/>
@@ -27,18 +28,24 @@ let props = defineProps({
   workflowDetail: {type: Object}
 });
 let tabsActiveKey = ref('1');
+let WorkflowDetailVersionRef = ref();
 let historyVersionRef = ref();
 
 function tabClick(targetKey) {
   tabsActiveKey.value = targetKey;
+  // if (targetKey === '1') {
+  //   WorkflowDetailVersionRef && WorkflowDetailVersionRef.value;
+  // }
   if (targetKey === '2') {
     nextTick(() => {
+      WorkflowDetailVersionRef && WorkflowDetailVersionRef.value.resetTabs();
       historyVersionRef && historyVersionRef.value.getList();
     });
   }
 }
 
 function goBack(isQuery) {
+  tabsActiveKey.value = '1';
   emit('goBack', isQuery);
 }
 
@@ -47,9 +54,16 @@ defineExpose({});
 
 <style scoped lang="less">
 .workflow-detail {
-  > .ant-tabs {
-    :deep(> .ant-tabs-content-holder) {
-      margin: 0 24px 24px 24px;
+  height: 100%;
+  background: #FFFFFF;
+
+  .ant-tabs {
+    height: 100%;
+
+    :deep(.ant-tabs-content-holder) {
+      .ant-tabs-content {
+        height: 100%;
+      }
     }
   }
 

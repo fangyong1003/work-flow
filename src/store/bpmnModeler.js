@@ -10,10 +10,12 @@ export default {
     elementRegistry: undefined
   },
   actions: {
-    setModeler({state}, modeler) {
+    setModeler({state}, {modeler, showType}) {
       state.modeler = modeler;
       if (modeler) {
-        state.modeling = modeler.get('modeling');
+        if (showType !== 'detail') {
+          state.modeling = modeler.get('modeling');
+        }
         state.moddle = modeler.get('moddle');
         state.canvas = modeler.get('canvas');
         state.elementRegistry = modeler.get('elementRegistry');

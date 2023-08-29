@@ -3,7 +3,7 @@
   <a-form layout="vertical" labelWrap :model="panelForm">
     <a-form-item name="messageCode" label="消息编码:">
       <a-select v-model:value="panelForm.messageCode" placeholder="请选择" show-search
-                :filter-option="true" option-filter-prop="name">
+                :filter-option="true" option-filter-prop="name" :disabled="props.showType === 'detail'">
         <a-select-option v-for="item in messageOptions" :value="item.messageCode" :label="item.name"
                          :key="item.messageCode">
           <span :title="item.messageCode + ' ' + item.name">{{ `${item.messageCode} ${item.name}` }}</span>
@@ -11,7 +11,8 @@
       </a-select>
     </a-form-item>
     <a-form-item name="applyRemark" label="申请说明:">
-      <customerQuillEditor ref="quillEditorRef" v-model:content="panelForm.applyRemark"></customerQuillEditor>
+      <customerQuillEditor ref="quillEditorRef" v-model:content="panelForm.applyRemark"
+                           :disabled="props.showType === 'detail'"></customerQuillEditor>
     </a-form-item>
   </a-form>
 </template>
@@ -24,7 +25,7 @@ import {message} from "ant-design-vue";
 import API from "@/api/workflow";
 import {getWorkflowValue} from "@/utils/bpmnUtil";
 
-let props = defineProps({elementDetail: {type: Object, default: {}}});
+let props = defineProps({elementDetail: {type: Object, default: {}}, showType: {type: String, default: 'apply'}});
 let emit = defineEmits(['elementDetailChange']);
 let store = useStore();
 let panelForm = ref({

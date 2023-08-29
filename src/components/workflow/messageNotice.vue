@@ -229,9 +229,5 @@ defineExpose({
 </script>
 
 <style scoped lang="less">
-.tip {
-  color: rgba(0, 0, 0, 0.65);
-  line-height: 22px;
-  margin-top: 8px;
-}
+
 </style>

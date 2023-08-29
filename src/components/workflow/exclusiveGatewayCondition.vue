@@ -10,45 +10,39 @@
               <a-input v-model:value.trim="editForm.flowName" placeholder="请输入"></a-input>
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="12" class="custom-form-item">
             <a-form-item name="defaultFlow" label="默认顺序流">
               <a-switch v-model:checked="editForm.defaultFlow"/>
-            </a-form-item>
-            <a-form-item noStyle>
-              <div class="ant-form-item-btn">
-                <a-button type="primary" @click="addCondition">添加条件
-                </a-button>
-              </div>
+              <a-button type="primary" @click="addCondition" style="float: right">添加条件</a-button>
             </a-form-item>
           </a-col>
         </a-row>
       </a-form>
-      <a-row>
-        <a-col :span="24" style="margin-bottom: 20px">
-          <a-table v-for="(condition, index) in conditions" bordered :data-source="condition" :columns="columns"
+      <a-row style="margin-bottom: 20px">
+        <a-col :span="24" v-for="(condition, firstIndex) in conditions" :key="firstIndex">
+          <div style="padding: 10px 0;text-align: center" v-if="firstIndex > 0">或</div>
+          <a-table bordered :data-source="condition" :columns="columns"
                    :scroll="{x: 'max-content'}" :pagination="false"
-                   v-if="conditions.length > 0" :show-header="index === 0">
-            <!--          <a-table bordered :data-source="conditions" :columns="columns"-->
-            <!--                   :scroll="{x: 'max-content'}" :pagination="false"-->
-            <!--                   v-if="conditions.length > 0">-->
+                   v-if="conditions.length > 0" :show-header="firstIndex === 0"
+                   class="ant-table-detail">
             <template #bodyCell="{ record, column, index }">
               <template v-if="column.dataIndex === 'variableCode'">
                 <a-select v-model:value="record.variableCode" placeholder="请选择" allow-clear size="small"
                           :field-names="{ label: 'name', value: 'code' }"
-                          :options="props.variables"
+                          :options="variables"
                           :key="column.dataIndex+index"></a-select>
               </template>
               <template v-if="column.dataIndex === 'logic'">
                 <a-select v-model:value="record.logic" placeholder="请选择" allow-clear size="small"
-                          :key="column.dataIndex+index" :option="logicOptions"></a-select>
+                          :key="column.dataIndex+index" :options="logicOptions"></a-select>
               </template>
               <template v-if="column.dataIndex === 'checkValue'">
                 <a-input size="small" v-model:value="record.checkValue" placeholder="请输入"
                          :key="column.dataIndex+index"/>
               </template>
               <template v-else-if="column.dataIndex === 'operation'">
-                <a @click="addSubCondition(condition, index)">添加</a>
-                <a @click="deleteCondition(condition, index)">删除</a>
+                <a @click="addSubCondition(condition)">添加</a>
+                <a @click="deleteCondition(condition, index, firstIndex)">删除{{index}}</a>
               </template>
             </template>
           </a-table>
@@ -61,7 +55,6 @@
 <script setup>
 import {nextTick, reactive, ref} from "vue";
 
-let props = defineProps({variables: {type: Array}});
 let emit = defineEmits(['refreshCondition']);
 let visible = ref(false);
 let confirmLoading = ref(false);
@@ -98,7 +91,6 @@ let columns = [
     dataIndex: 'operation',
     key: 'operation',
     fixed: 'right',
-    align: 'center',
     width: 218
   }
 ];
@@ -115,16 +107,19 @@ let logicOptions = [
   // {value: 'seq', label: '等于'},
   // {value: 'sne', label: '不等于'}
 ];
+let variables = ref([]);
 
-function openModal(detail) {
+function openModal(elementDetail) {
   visible.value = true;
-  if (detail && Object.keys(detail).length > 0) {
+  if (elementDetail && Object.keys(elementDetail).length > 0) {
+    variables.value = elementDetail.variables || [];
+    let sequenceFlow = elementDetail.config?.sequenceFlow || {};
     nextTick(() => {
       editForm.value = {
-        flowName: detail.flowName,
-        defaultFlow: detail.defaultFlow
+        flowName: sequenceFlow.flowName,
+        defaultFlow: sequenceFlow.defaultFlow
       };
-      conditions.value = detail.conditions;
+      conditions.value = sequenceFlow.conditions || [];
     });
   }
 }
@@ -155,11 +150,23 @@ function addSubCondition(condition) {
   condition.push({variableCode: '', logic: '', checkValue: ''});
 }
 
-function deleteCondition(condition, index) {
-  condition.splice(index, 1);
+function deleteCondition(condition, subIndex, index) {
+  condition.splice(subIndex, 1);
+  if(condition.length <= 0) {
+    conditions.value.splice(index, 1)
+  }
 }
 
 defineExpose({
   openModal
 });
 </script>
+
+<style scoped lang="less">
+.custom-form-item {
+  :deep(.ant-form-item-control-input) {
+    width: auto !important;
+    line-height: 36px;
+  }
+}
+</style>

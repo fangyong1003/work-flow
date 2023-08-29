@@ -5,7 +5,7 @@
       <div>
         <div :class="['message-title',{'btn-trigger': messageTriggers.btnTrigger.length > 0}]">
           <span class="message-label">按钮触发消息通知</span>
-          <plus-circle-outlined @click="() => triggerMessage('btn')"/>
+          <plus-circle-outlined @click="() => triggerMessage('btn')" v-if="props.showType !== 'detail'"/>
         </div>
         <template v-for="(item, index) in messageTriggers.btnTrigger" :key="index">
           <div class="trigger">
@@ -27,7 +27,7 @@
                 {{ item.messageTemplate }}
               </a-tooltip>
             </div>
-            <div class="trigger-icon">
+            <div class="trigger-icon" v-if="props.showType !== 'detail'">
               <edit-outlined style="padding-right: 13px" @click="() => triggerMessage('btn', item)"/>
               <delete-outlined style="padding-right: 13px" @click="deleteMessage('btn', index)"/>
               <a-switch v-model:checked="item.enable"/>
@@ -38,7 +38,7 @@
       <div style="margin-top: 32px" v-if="timeoutTriggerShow">
         <div :class="['message-title',{'btn-trigger': messageTriggers.timeoutTrigger.length > 0}]">
           <span class="message-label">超时通知</span>
-          <plus-circle-outlined @click="() => triggerMessage('timeout')"/>
+          <plus-circle-outlined @click="() => triggerMessage('timeout')" v-if="props.showType !== 'detail'"/>
         </div>
         <template v-for="(item, index) in messageTriggers.timeoutTrigger" :key="index">
           <div class="trigger">
@@ -64,7 +64,7 @@
                 {{ item.messageTemplate }}
               </a-tooltip>
             </div>
-            <div class="trigger-icon">
+            <div class="trigger-icon" v-if="props.showType !== 'detail'">
               <edit-outlined style="padding-right: 13px" @click="() => triggerMessage('timeout', item)"/>
               <delete-outlined style="padding-right: 13px" @click="deleteMessage('timeout', index)"/>
               <a-switch v-model:checked="item.enable"/>
@@ -84,7 +84,7 @@ import {reactive, ref} from "vue";
 import {useStore} from "vuex";
 import MessageNotice from "@/components/workflow/messageNotice.vue";
 
-let props = defineProps({messageTriggerBtnOptions: {type: Array}});
+let props = defineProps({messageTriggerBtnOptions: {type: Array}, showType: {type: String, default: 'apply'}});
 let emit = defineEmits(['refreshMessage']);
 let store = useStore();
 let messageTriggers = ref({

@@ -2,16 +2,15 @@
 <template>
   <a-row justify="space-between" class="model">
     <div id="canvas" ref="bpmnCanvasRef" style="height: 100%;flex: auto;"></div>
-    <RewritePanel ref="rewritePanelRef" :workflowDetail="workflowDetail"/>
+    <RewritePanel ref="rewritePanelRef" :workflowDetail="workflowDetail" :showType="props.showType"/>
   </a-row>
 </template>
 
 <script setup>
 import BpmnModeler from 'bpmn-js/lib/Modeler';
-import BpmnViewer from 'bpmn-js/lib/Viewer'
+import BpmnViewer from 'bpmn-js/lib/Viewer';
 import RewritePaletteProvider from '@/views/additionalModules/palette';
 import RewritePanel from '@/views/additionalModules/panel/rewritePanel.vue';
-import CamundaBpmnModdle from 'camunda-bpmn-moddle/resources/camunda.json';
 //小地图
 import minimapModule from 'diagram-js-minimap';
 //网格
@@ -21,6 +20,7 @@ import {markRaw, ref} from "vue";
 import {useStore} from "vuex";
 import EmptyXML from '@/utils/emptyXML';
 
+let props = defineProps({showType: {type: String, default: 'apply'}});
 let store = useStore();
 let bpmnCanvasRef = ref();
 let rewritePanelRef = ref();
@@ -41,22 +41,27 @@ function initModeler() {
   let translateLocaleModule = {
     translate: ['value', translateLocale]
   };
-  bpmnModeler = new BpmnModeler({
-    container: bpmnCanvasRef.value,
-    additionalModules: [
-      translateLocaleModule,
-      // BpmnPropertiesPanelModule,
-      // BpmnPropertiesProviderModule,
-      // CamundaPlatformPropertiesProviderModule,
-      minimapModule,
-      gridModule,
-      RewritePaletteProvider
-    ],
-    moddleExtensions: {
-      camunda: CamundaBpmnModdle
-    }
-  });
-  store.dispatch('bpmnModeler/setModeler', markRaw(bpmnModeler));
+  if (props.showType === 'detail') {
+    bpmnModeler = new BpmnViewer({
+      container: bpmnCanvasRef.value,
+      additionalModules: [
+        translateLocaleModule,
+        minimapModule,
+        gridModule
+      ]
+    });
+  } else {
+    bpmnModeler = new BpmnModeler({
+      container: bpmnCanvasRef.value,
+      additionalModules: [
+        translateLocaleModule,
+        minimapModule,
+        gridModule,
+        RewritePaletteProvider
+      ]
+    });
+  }
+  store.dispatch('bpmnModeler/setModeler', {modeler: markRaw(bpmnModeler), showType: props.showType});
   bpmnModeler?.get('grid')?.toggle(false);
   rewritePanelRef && rewritePanelRef.value.init(bpmnModeler);
 }

@@ -2,12 +2,14 @@
 <template>
   <a-form layout="vertical" labelWrap :model="panelForm">
     <a-form-item name="requestPath" label="服务路径:">
-      <a-input v-model:value.trim="panelForm.requestPath" placeholder="请输入"></a-input>
+      <a-input v-model:value.trim="panelForm.requestPath" placeholder="请输入"
+               :disabled="props.showType === 'detail'"></a-input>
     </a-form-item>
     <a-form-item name="requestType" label="请求类型:">
-      <a-select v-model:value="panelForm.requestType" placeholder="请选择" :options="requestTypeOptions"></a-select>
+      <a-select v-model:value="panelForm.requestType" placeholder="请选择" :options="requestTypeOptions"
+                :disabled="props.showType === 'detail'"></a-select>
     </a-form-item>
-    <a-form-item name="call" label="调用:">
+    <a-form-item name="call" label="调用:" :disabled="props.showType === 'detail'">
       <a-radio-group v-model:value="panelForm.call">
         <a-radio value="同步">同步</a-radio>
         <a-radio value="异步">异步</a-radio>
@@ -21,7 +23,7 @@ import {ref, watch} from "vue";
 import {useStore} from "vuex";
 import {getWorkflowValue} from "@/utils/bpmnUtil";
 
-let props = defineProps({elementDetail: {type: Object, default: {}}});
+let props = defineProps({elementDetail: {type: Object, default: {}}, showType: {type: String, default: 'apply'}});
 let emit = defineEmits(['elementDetailChange']);
 let store = useStore();
 let panelForm = ref({

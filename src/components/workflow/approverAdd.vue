@@ -171,11 +171,6 @@ function assignTypeChange() {
   }
 }
 
-function onChange(value, option) {
-  debugger
-  console.log(value, option);
-}
-
 function assignCodeChange(value, option, fieldName) {
   debugger
   if (fieldName === 'applicant') {

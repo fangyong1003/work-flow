@@ -1,6 +1,6 @@
 <!--工作流-查看-版本记录-->
 <template>
-  <div>
+  <div style="height: 100%;">
     <a-card :bordered="false" class="table-card" v-if="toggle === 1">
       <a-table :loading="loading" :data-source="tableInfo.dataSource" :columns="columns"
                :row-key="record => record.id" :pagination="false" :scroll="{x: 'max-content'}">
@@ -13,7 +13,8 @@
       <pagination v-model:current="tableInfo.pageNum" v-model:pageSize="tableInfo.pageSize"
                   :total="tableInfo.total" @pageChange="getList"></pagination>
     </a-card>
-    <workflow-detail-version v-if="toggle === 2" :record="currentSelectRecord" :workflowDetail="workflowDetail"/>
+    <workflow-detail-version v-if="toggle === 2" :record="currentSelectRecord" :workflowDetail="workflowDetail"
+                             @go-back="isQuery => goBack(isQuery)"/>
   </div>
 </template>
 
@@ -104,7 +105,7 @@ function getList() {
 function openModal(record, type) {
   currentSelectRecord.value = record;
   if (type === 'detail') {
-    API.getWorkflowDefinitionHistory({id: props.record.id, historyId: record.id}).then(res => {
+    API.getWorkflowDefinitionHistory({id: props.record.id, historyId: record.historyId}).then(res => {
       if (res.code === '000000') {
         workflowDetail.value = res.data || {};
         toggle.value = 2;
@@ -112,6 +113,13 @@ function openModal(record, type) {
         message.error(res.msg);
       }
     });
+  }
+}
+
+function goBack(isQuery) {
+  toggle.value = 1;
+  if (isQuery) {
+    getList();
   }
 }
 

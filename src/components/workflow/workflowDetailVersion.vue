@@ -1,13 +1,13 @@
 <!--工作流-查看-最新版本-->
 <template>
-  <a-tabs v-model:activeKey="tabsActiveKey" @tabClick="tabClick"
+  <a-tabs v-model:activeKey="tabsActiveKey"
           :class="[{'detail-version': props.showType !== 'approval'}]"
           :type="props.showType !== 'approval' ? 'card' : 'line'">
     <template #rightExtra>
-      <a-row class="header" v-if="props.showType === 'approval'">
-        <a-button type="primary" @click="handleOperation('pass')">通过</a-button>
-        <a-button type="primary" @click="handleOperation('reject')">不通过</a-button>
-        <a-button @click="goBack(false)">关闭</a-button>
+      <a-row class="header">
+        <a-button type="primary" @click="handleOperation('pass')" v-if="props.showType === 'approval'">通过</a-button>
+        <a-button type="primary" @click="handleOperation('reject')" v-if="props.showType === 'approval'">不通过</a-button>
+        <a-button @click="goBack(false)" v-if="props.showType !== 'apply'">关闭</a-button>
       </a-row>
     </template>
     <a-tab-pane key="1" tab="流程信息">
@@ -47,18 +47,6 @@
                  :row-key="record => record.code" :pagination="false" :scroll="{x: 'max-content'}"
                  class="ant-table-detail">
         </a-table>
-        <!--            <table class="tableStyle" v-if="props.workflowDetail.variables.length > 0">-->
-        <!--              <tr>-->
-        <!--                <td>变量名称</td>-->
-        <!--                <td>变量编码</td>-->
-        <!--                <td>变量类型</td>-->
-        <!--              </tr>-->
-        <!--              <tr v-for="item in props.workflowDetail.variables">-->
-        <!--                <td>{{ item.name }}</td>-->
-        <!--                <td>{{ item.code }}</td>-->
-        <!--                <td>{{ item.type }}</td>-->
-        <!--              </tr>-->
-        <!--            </table>-->
         <a-form ref="editFormRef" :model="editForm" labelWrap v-if="props.showType === 'approval'">
           <a-row>
             <a-col :span="24">
@@ -72,13 +60,13 @@
       </a-card>
     </a-tab-pane>
     <a-tab-pane key="2" tab="流程配置">
-      <workflow-config :visible="tabsActiveKey === '2'" :record="props.record" showType="detail"/>
+      <workflow-config :visible="workflowConfigVisible" :record="props.record" showType="detail"/>
     </a-tab-pane>
   </a-tabs>
 </template>
 
 <script setup>
-import {ref} from "vue";
+import {computed, ref} from "vue";
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 import WorkflowConfig from "@/views/modules/workflow/workflowConfig.vue";
 import API from "@/api/workflow";
@@ -115,14 +103,9 @@ let editForm = ref({remark: ''});
 let editFormRef = ref();
 let quillEditorRef = ref();
 
-function tabClick(targetKey) {
-  tabsActiveKey.value = targetKey;
-}
-
-function closeTabs() {
-  editFormRef.value.resetFields();
-  quillEditorRef && quillEditorRef.value.reset();
-}
+let workflowConfigVisible = computed(() => {
+  return tabsActiveKey.value === '2';
+});
 
 function handleOperation(result) {
   let params = {
@@ -140,17 +123,32 @@ function handleOperation(result) {
   });
 }
 
+function resetTabs() {
+  tabsActiveKey.value = '1';
+  if (props.showType === 'approval') {
+    editFormRef.value.resetFields();
+    quillEditorRef && quillEditorRef.value.reset();
+  }
+}
+
 function goBack(isQuery) {
-  closeTabs();
+  resetTabs();
   emit('goBack', isQuery);
 }
 
-defineExpose({});
+defineExpose({resetTabs});
 </script>
 
 <style scoped lang="less">
 .detail-version {
-  :deep(.ant-tabs-nav) {
+  padding: 0 24px;
+  height: 100%;
+
+  :deep(.ant-tabs-extra-content) {
+    bottom: 0 !important;
+  }
+
+  :deep(> .ant-tabs-nav) {
     margin: 16px 0;
 
     &::before {
@@ -187,6 +185,10 @@ defineExpose({});
   }
 
   :deep(.ant-tabs-content-holder) {
+    .ant-tabs-content {
+      height: 100%;
+    }
+
     .ant-card-body {
       padding: 0;
     }

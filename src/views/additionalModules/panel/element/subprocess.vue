@@ -12,7 +12,7 @@ import {ref, watch} from "vue";
 import {useStore} from "vuex";
 import {getWorkflowValue} from "@/utils/bpmnUtil";
 
-let props = defineProps({elementDetail: {type: Object, default: {}}});
+let props = defineProps({elementDetail: {type: Object, default: {}}, showType: {type: String, default: 'apply'}});
 let emit = defineEmits(['elementDetailChange']);
 let store = useStore();
 let panelForm = ref({

@@ -11,7 +11,7 @@
             <a-form layout="vertical" labelWrap :model="panelForm" :rules="rules" style="margin-bottom: 32px">
               <a-form-item name="taskNameZn" label="节点名称:">
                 <a-input v-model:value.trim="panelForm.taskNameZn" placeholder="请输入"
-                         :disabled="taskNameDisabled"></a-input>
+                         :disabled="taskNameDisabled || props.showType === 'detail'"></a-input>
               </a-form-item>
               <a-form-item name="taskDefKey" label="节点code码:">
                 <a-input v-model:value.trim="panelForm.taskDefKey" placeholder="根据节点名称对应英文字母生成唯一编码"
@@ -20,7 +20,7 @@
             </a-form>
             <component :is="elementComponent[currentElementId].renderComponent.component"
                        :elementDetail="elementComponent[currentElementId].task"
-                       :roleOption="roleOption"
+                       :showType="props.showType"
                        ref="elementComponentRefs"
                        @element-detail-change="elementValue => elementDetailChange(elementValue)"/>
           </a-card>
@@ -28,16 +28,17 @@
         <a-tab-pane tab="消息设置" key="2" v-if="isShowMessage">
           <rewrite-panel-message ref="rewritePanelMessageRef"
                                  :message-trigger-btn-options="messageTriggerBtnOptions"
-                                 @refresh-message="item => refreshMessage(item)"/>
+                                 @refresh-message="item => refreshMessage(item)"
+                                 :showType="props.showType"/>
         </a-tab-pane>
       </a-tabs>
     </div>
     <div class="left-trigger" v-if="sidebarFold && currentElementId" @click="toggleCollapsed">
       <left-outlined/>
     </div>
-    <exclusive-gateway-condition ref="exclusiveGatewayConditionRef" @refresh-condition="item => refreshCondition(item)"
-                                 :variables="elementComponent[currentElementId].task.variables"/>
   </div>
+  <exclusive-gateway-condition ref="exclusiveGatewayConditionRef"
+                               @refresh-condition="item => refreshCondition(item)"/>
 </template>
 
 <script setup>
@@ -66,7 +67,7 @@ import UserAPI from "@/api/user";
 import Subprocess from "@/views/additionalModules/panel/element/subprocess.vue";
 import ExclusiveGatewayCondition from "@/components/workflow/exclusiveGatewayCondition.vue";
 
-let props = defineProps({workflowDetail: {type: Object, default: {}}});
+let props = defineProps({workflowDetail: {type: Object, default: {}}, showType: {type: String, default: 'apply'}});
 let store = useStore();
 let translate = null;
 let sidebarFold = ref(false);
@@ -179,6 +180,19 @@ function addListener(modeler) {
       delete elementComponent[element.id];
     }
   });
+
+  modeler.on('element.dblclick', ({element}) => {
+    if (props.showType === 'detail') {
+      return;
+    }
+    let businessObject = getBusinessObject(element);
+    if (businessObject.sourceRef) {
+      let sourceRefType = businessObject.sourceRef.$type;
+      if (sourceRefType === 'bpmn:ExclusiveGateway') {
+        exclusiveGatewayConditionRef && exclusiveGatewayConditionRef.value.openModal(elementComponent[currentElementId.value].task);
+      }
+    }
+  });
 }
 
 function reset() {
@@ -277,7 +291,7 @@ function setCurrentComponents(element) {
   if (Object.keys(renderComponent).length > 0) {
     elementComponent[element.id].renderComponent = renderComponent;
     nextTick(() => {
-      elementComponentRefs.value.init();
+      elementComponentRefs.value.init({roleOption: roleOption.value});
     });
   }
 }
