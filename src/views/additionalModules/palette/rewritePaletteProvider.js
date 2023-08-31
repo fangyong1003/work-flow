@@ -1,6 +1,7 @@
 import PaletteProvider from 'bpmn-js/lib/features/palette/PaletteProvider';
 import {assign} from 'min-dash';
-import {createAction} from './utils';
+import {createAction} from '@/views/additionalModules/utils';
+
 class RewritePaletteProvider extends PaletteProvider {
   constructor(palette, create, elementFactory, spaceTool, lassoTool, handTool, globalConnect, translate) {
     super(palette, create, elementFactory, spaceTool, lassoTool, handTool, globalConnect, translate);
@@ -12,6 +13,7 @@ class RewritePaletteProvider extends PaletteProvider {
     this._globalConnect = globalConnect;
     this._translate = translate;
   }
+
   getPaletteEntries() {
     const actions = {},
       create = this._create,
@@ -117,7 +119,7 @@ class RewritePaletteProvider extends PaletteProvider {
         'bpmn:ExclusiveGateway',
         'gateway',
         'bpmn-icon-gateway-xor',
-        translate('Create Gateway')
+        translate('Create ExclusiveGateway')
       ),
       'create.parallel-gateway': createAction(
         elementFactory,
@@ -125,8 +127,8 @@ class RewritePaletteProvider extends PaletteProvider {
         'bpmn:ParallelGateway',
         'gateway',
         'bpmn-icon-gateway-parallel',
-        translate('Parallel Gateway')
-      ),
+        translate('Create ParallelGateway')
+      )
       // 'create.service-task': createAction(
       //   elementFactory,
       //   create,
@@ -138,7 +140,7 @@ class RewritePaletteProvider extends PaletteProvider {
       // 'create.subprocess-expanded': {
       //   group: 'activity',
       //   className: 'bpmn-icon-subprocess-expanded',
-      //   title: translate('Sub Process'),
+      //   title: translate('SubProcess'),
       //   action: {
       //     dragstart: createSubprocess,
       //     click: createSubprocess

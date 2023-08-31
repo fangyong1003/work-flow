@@ -1,4 +1,5 @@
 import {is, getBusinessObject, isAny} from 'bpmn-js/lib/util/ModelUtil';
+import {hasEventDefinition} from "bpmn-js/lib/util/DiUtil";
 
 export function isStartEvent(element) {
   let eventDefinitions = getEventDefinition(element);
@@ -6,8 +7,8 @@ export function isStartEvent(element) {
 }
 
 export function isMessageStartEvent(element) {
-  let eventDefinitions = getEventDefinition(element);
-  return is(element, 'bpmn:StartEvent') && eventDefinitions && eventDefinitions.$type === 'bpmn:MessageEventDefinition';
+  let isMessageEventDefinition = hasEventDefinition(element, 'bpmn:MessageEventDefinition')
+  return is(element, 'bpmn:StartEvent') && isMessageEventDefinition;
 }
 
 export function isSequenceFlowLabel(element) {

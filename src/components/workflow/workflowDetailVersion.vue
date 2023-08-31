@@ -1,5 +1,6 @@
 <!--工作流-查看-最新版本-->
 <template>
+  <div class="ant-modal-mask" v-if="props.showType === 'history'"></div>
   <a-tabs v-model:activeKey="tabsActiveKey"
           :class="[{'detail-version': props.showType !== 'approval'}]"
           :type="props.showType !== 'approval' ? 'card' : 'line'">
@@ -7,7 +8,7 @@
       <a-row class="header">
         <a-button type="primary" @click="handleOperation('pass')" v-if="props.showType === 'approval'">通过</a-button>
         <a-button type="primary" @click="handleOperation('reject')" v-if="props.showType === 'approval'">不通过</a-button>
-        <a-button @click="goBack(false)" v-if="props.showType !== 'apply'">关闭</a-button>
+        <a-button @click="goBack(false)" v-if="props.showType !== 'detail'">关闭</a-button>
       </a-row>
     </template>
     <a-tab-pane key="1" tab="流程信息">
@@ -143,6 +144,8 @@ defineExpose({resetTabs});
 .detail-version {
   padding: 0 24px;
   height: 100%;
+  z-index: 1000;
+  position: relative;
 
   :deep(.ant-tabs-extra-content) {
     bottom: 0 !important;

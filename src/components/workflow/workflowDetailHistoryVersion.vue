@@ -14,7 +14,7 @@
                   :total="tableInfo.total" @pageChange="getList"></pagination>
     </a-card>
     <workflow-detail-version v-if="toggle === 2" :record="currentSelectRecord" :workflowDetail="workflowDetail"
-                             @go-back="isQuery => goBack(isQuery)"/>
+                             showType="history" @go-back="isQuery => goBack(isQuery)"/>
   </div>
 </template>
 
