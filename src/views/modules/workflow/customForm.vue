@@ -104,7 +104,7 @@ function getList() {
   API.workflowFormList(params).then((res) => {
     loading.value = false;
     if (res.code === '000000') {
-      tableInfo.dataSource = res.data || [];
+      tableInfo.dataSource = res.data.list || [];
       tableInfo.total = Number(res.data.total || 0);
     } else {
       tableInfo.dataSource = [];

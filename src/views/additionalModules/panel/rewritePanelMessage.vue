@@ -10,25 +10,25 @@
         <template v-for="(item, index) in messageTriggers.btnTrigger" :key="index">
           <div class="trigger">
             <div>
-              <span class="trigger-lebel">按钮触发：</span>
+              <span class="trigger-label">按钮触发：</span>
               <span class="trigger-value">{{ item.triggerValue }}</span>
             </div>
             <div class="trigger-padding">
-              <span class="trigger-lebel">提醒对象：</span>
+              <span class="trigger-label">提醒对象：</span>
               <span class="trigger-value">{{ formatNoticerTypes(item.noticerTypes) }}</span>
             </div>
             <div class="trigger-padding">
-              <span class="trigger-lebel">提醒方式：</span>
+              <span class="trigger-label">提醒方式：</span>
               <span class="trigger-value">{{ item.channels.join(',') }}</span>
             </div>
             <div class="trigger-padding trigger-tip">
-              <span class="trigger-lebel">提醒内容：</span>
+              <span class="trigger-label">提醒内容：</span>
               <a-tooltip class="trigger-value" :title="item.messageTemplate">
                 {{ item.messageTemplate }}
               </a-tooltip>
             </div>
             <div class="trigger-icon" v-if="props.showType !== 'detail'">
-              <edit-outlined style="padding-right: 13px" @click="() => triggerMessage('btn', item)"/>
+              <edit-outlined style="padding-right: 13px" @click="() => triggerMessage('btn', item, index)"/>
               <delete-outlined style="padding-right: 13px" @click="deleteMessage('btn', index)"/>
               <a-switch v-model:checked="item.enable"/>
             </div>
@@ -43,29 +43,29 @@
         <template v-for="(item, index) in messageTriggers.timeoutTrigger" :key="index">
           <div class="trigger">
             <div>
-              <span class="trigger-lebel">超过时间：</span>
+              <span class="trigger-label">超过时间：</span>
               <span class="trigger-value">{{ item.triggerValue }}</span>
             </div>
             <div class="trigger-padding">
-              <span class="trigger-lebel">提醒对象：</span>
+              <span class="trigger-label">提醒对象：</span>
               <span class="trigger-value">{{ formatNoticerTypes(item.noticerTypes) }}</span>
             </div>
             <div class="trigger-padding">
-              <span class="trigger-lebel">提醒方式：</span>
+              <span class="trigger-label">提醒方式：</span>
               <span class="trigger-value">{{ item.channels.join(',') }}</span>
             </div>
             <div class="trigger-padding">
-              <span class="trigger-lebel">提醒次数：</span>
+              <span class="trigger-label">提醒次数：</span>
               <span class="trigger-value">{{ item.triggerTimes }}</span>
             </div>
             <div class="trigger-padding trigger-tip">
-              <span class="trigger-lebel">提醒内容：</span>
+              <span class="trigger-label">提醒内容：</span>
               <a-tooltip class="trigger-value" :title="item.messageTemplate">
                 {{ item.messageTemplate }}
               </a-tooltip>
             </div>
             <div class="trigger-icon" v-if="props.showType !== 'detail'">
-              <edit-outlined style="padding-right: 13px" @click="() => triggerMessage('timeout', item)"/>
+              <edit-outlined style="padding-right: 13px" @click="() => triggerMessage('timeout', item, index)"/>
               <delete-outlined style="padding-right: 13px" @click="deleteMessage('timeout', index)"/>
               <a-switch v-model:checked="item.enable"/>
             </div>
@@ -80,7 +80,7 @@
 
 <script setup>
 import {DeleteOutlined, EditOutlined, PlusCircleOutlined} from '@ant-design/icons-vue';
-import {reactive, ref} from "vue";
+import {ref} from "vue";
 import {useStore} from "vuex";
 import MessageNotice from "@/components/workflow/messageNotice.vue";
 
@@ -93,6 +93,7 @@ let messageTriggers = ref({
 });
 let messageNoticeRef = ref();
 let messageType = ref('');
+let messageEditIndex = ref(undefined);
 let timeoutTriggerShow = ref(false);
 
 function init(currentElement) {
@@ -113,8 +114,9 @@ function init(currentElement) {
   }
 }
 
-function triggerMessage(type, item) {
+function triggerMessage(type, item, index) {
   messageType.value = type;
+  messageEditIndex.value = index;
   messageNoticeRef && messageNoticeRef.value.openModal(type, item || {});
 }
 
@@ -128,9 +130,17 @@ function deleteMessage(type, index) {
 
 function refreshMessage(message) {
   if (messageType.value === 'btn') {
-    messageTriggers.value.btnTrigger.push(message);
+    if (typeof messageEditIndex.value === 'number') {
+      messageTriggers.value.btnTrigger.splice(messageEditIndex.value, 1, message);
+    } else {
+      messageTriggers.value.btnTrigger.push(message);
+    }
   } else {
-    messageTriggers.value.timeoutTrigger.push(message);
+    if (typeof messageEditIndex.value === 'number') {
+      messageTriggers.value.timeoutTrigger.splice(messageEditIndex.value, 1, message);
+    } else {
+      messageTriggers.value.timeoutTrigger.push(message);
+    }
   }
   emit('refreshMessage', messageTriggers.value);
 }
@@ -150,6 +160,9 @@ function formatNoticerTypes(noticerTypes) {
         break;
       case 'all':
         noticerTypeLabels.push('所有审批人');
+        break;
+      case 'currentApplier':
+        noticerTypeLabels.push('当前审批人');
         break;
       default:
         noticerTypeLabels.push(item);

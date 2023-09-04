@@ -10,6 +10,7 @@ class RewriteContextPadProvider extends ContextPadProvider {
 
     this._modeling = modeling;
     this._elementFactory = elementFactory;
+    this._connect = connect;
     this._create = create;
     this._rules = rules;
   }
@@ -19,6 +20,7 @@ class RewriteContextPadProvider extends ContextPadProvider {
       modeling = this._modeling,
 
       elementFactory = this._elementFactory,
+      connect = this._connect,
       create = this._create,
       rules = this._rules,
       autoPlace = this._autoPlace,
@@ -32,6 +34,10 @@ class RewriteContextPadProvider extends ContextPadProvider {
 
     function removeElement(e, element) {
       modeling.removeElements([element]);
+    }
+
+    function startConnect(event, element) {
+      connect.start(event, element);
     }
 
     if (is(businessObject, 'bpmn:FlowNode')) {
@@ -89,7 +95,16 @@ class RewriteContextPadProvider extends ContextPadProvider {
             'model',
             'bpmn-icon-end-event-none customer-icon-context-pad',
             translate('Append EndEvent')
-          )
+          ),
+          'connect': {
+            group: 'model',
+            className: 'bpmn-icon-connection-multi customer-icon-context-pad',
+            title: translate('Connect using ' + (businessObject.isForCompensation ? '' : 'Sequence/MessageFlow or ') + 'Association'),
+            action: {
+              click: startConnect,
+              dragstart: startConnect
+            }
+          }
         });
       }
     }
@@ -106,7 +121,7 @@ class RewriteContextPadProvider extends ContextPadProvider {
       assign(actions, {
         'delete': {
           group: 'model',
-          className: 'bpmn-icon-trash',
+          className: 'bpmn-icon-trash customer-icon-context-pad',
           title: translate('Remove'),
           action: {
             click: removeElement

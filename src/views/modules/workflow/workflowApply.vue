@@ -111,11 +111,6 @@ let columns = [
     key: 'processName'
   },
   {
-    title: '流程类型',
-    dataIndex: 'typeStr',
-    key: 'typeStr'
-  },
-  {
     title: '创建人',
     dataIndex: 'addUser',
     key: 'addUser'

@@ -16,15 +16,14 @@
                         @change="assignTypeChange"></a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="24" v-if="editForm.assignType === 'applicant'">
+          <a-col :span="24" v-if="editForm.assignType === 'assignee'">
             <a-form-item name="assignCode" label="指定人员">
               <a-select v-model:value="editForm.assignCode" placeholder="请输入" show-search mode="multiple"
                         :filter-option="true" option-filter-prop="name"
-                        :not-found-content="fetching ? undefined : null"
                         :options="operatorOption"
                         :field-names="{ label: 'name', value: 'operatorNo' }"
-                        @search="handleSearch"
-                        @select="(value, option) => assignCodeChange(value, option, 'applicant')"/>
+                        @change="(value, option) => assignCodeChange(value, option, 'assignee')">
+              </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="24" v-if="editForm.assignType === 'group'">
@@ -32,21 +31,21 @@
               <a-select v-model:value="editForm.assignCode" placeholder="请选择"
                         show-search :filter-option="true" mode="multiple"
                         option-filter-prop="name"
+                        :options="roleOption"
+                        :field-names="{ label: 'name', value: 'roleNo' }"
                         @change="(value, option) => assignCodeChange(value, option, 'group')">
-                <a-select-option v-for="item in roleOption" :value="item.roleNo" :label="item.name"
-                                 :key="item.roleNo" :operatorName="item.operatorName">
-                  <span>{{ item.name }}</span>
-                </a-select-option>
               </a-select>
-
             </a-form-item>
           </a-col>
           <a-col :span="24" v-if="editForm.assignType === 'variable'">
             <a-form-item name="variableCode" label="变量字段">
               <a-select v-model:value="editForm.variableCode" placeholder="请选择"
-                        :field-names="{ label: 'name', value: 'code' }"
-                        :options="props.variables"
-                        @select="(value, option) => assignCodeChange(value, option, 'variable')"></a-select>
+                        @change="(value, option) => assignCodeChange(value, option, 'variable')">
+                <a-select-option v-for="item in props.variables" :value="item.code" :label="item.name"
+                                 :key="item.code">
+                  <span>{{ item.name }}</span>
+                </a-select-option>
+              </a-select>
             </a-form-item>
           </a-col>
         </a-row>
@@ -56,12 +55,11 @@
 </template>
 
 <script setup>
-import {onMounted, reactive, ref} from "vue";
+import {nextTick, onMounted, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import UserAPI from "@/api/user";
-import {debounce} from "lodash-es";
 
-let props = defineProps({variables: {type: Array}});
+let props = defineProps({variables: {type: Array, default: () => []}});
 let emit = defineEmits(['refreshMessage']);
 let visible = ref(false);
 let confirmLoading = ref(false);
@@ -82,9 +80,9 @@ let editForm = ref({
 });
 let assignTypeOptions = [
   {value: 'group', label: '指定角色'},
+  {value: 'assignee', label: '指定人员'},
   {value: 'applicant', label: '申请人'},
-  {value: 'assignee', label: '业务经理'},
-  // {value:'bizOwner',label:''},
+  {value: 'bizOwner', label: '业务经理'},
   {value: 'firstLevelDirector', label: '部门负责人(第1级)'},
   {value: 'secondLevelDirector', label: '上级部门负责人(第2级)'},
   {value: 'thirdLevelDirector', label: '第三级部门负责人'},
@@ -94,18 +92,47 @@ let assignTypeOptions = [
 ];
 let roleOption = ref([]);
 let operatorOption = ref([]);
-let fetching = ref(false);
-let lastFetchId = 0;
 
 onMounted(() => {
   getRoles();
+  getOperators();
 });
 
-function openModal() {
+function openModal(detail) {
   visible.value = true;
   let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
   editForm.value.companyName = userInfo.companyName;
-  // getRoles();
+  editForm.value.assignType = detail.assignType;
+  if (detail && Object.keys(detail).length > 0) {
+    nextTick(() => {
+      let params = {};
+      if (detail.assignType === 'variable') {
+        params = {
+          variableCode: detail.assignValues[0].code,
+          variableName: detail.assignValues[0].name
+        };
+      } else if (detail.assignType === 'assignee' || detail.assignType === 'group') {
+        let assignCode = [], assignCodeArr = [];
+        detail.assignValues.forEach(item => {
+          assignCode.push(item.code);
+          if (detail.assignType === 'assignee') {
+            assignCodeArr.push({operatorNo: item.code, name: item.name});
+          } else {
+            let index = item.name.indexOf('(');
+            let name = item.name, operatorName = '';
+            if (index > 0) {
+              name = item.name.substring(0, item.name.indexOf('('));
+              operatorName = item.name.substring(item.name.indexOf('(') + 1, item.name.length - 1);
+            }
+            assignCodeArr.push({roleNo: item.code, name: name, operatorName: operatorName});
+          }
+        });
+        params.assignCode = assignCode;
+        params.assignCodeArr = assignCodeArr;
+      }
+      editForm.value = Object.assign(editForm.value, params);
+    });
+  }
 }
 
 function closeModal() {
@@ -115,8 +142,6 @@ function closeModal() {
   editForm.value.variableCode = '';
   editForm.value.variableName = '';
   confirmLoading.value = false;
-  fetching.value = false;
-  lastFetchId = 0;
   visible.value = false;
 }
 
@@ -140,26 +165,15 @@ function getRoles() {
   });
 }
 
-let handleSearch = debounce((value) => {
-  if (value !== '') {
-    fetching.value = true;
-    lastFetchId += 1;
-    let fetchId = lastFetchId;
-    UserAPI.getAllOperatorList({name: value}).then(res => {
-      if (fetchId !== lastFetchId) {
-        return;
-      }
-      fetching.value = false;
-      if (res.code === '000000') {
-        let data = res.data || [];
-        operatorOption.value = data || [];
-      } else {
-        operatorOption.value = [];
-        message.error(res.msg);
-      }
-    });
-  }
-}, 500);
+function getOperators() {
+  UserAPI.getAllOperatorList({name: ''}).then(res => {
+    if (res.code === '000000') {
+      operatorOption.value = res.data || [];
+    } else {
+      operatorOption.value = [];
+    }
+  });
+}
 
 function assignTypeChange() {
   if (editForm.value.assignType === 'variable') {
@@ -172,10 +186,7 @@ function assignTypeChange() {
 }
 
 function assignCodeChange(value, option, fieldName) {
-  debugger
-  if (fieldName === 'applicant') {
-    editForm.value.assignCodeArr = option;
-  } else if (fieldName === 'group') {
+  if (fieldName === 'assignee' || fieldName === 'group') {
     editForm.value.assignCodeArr = option;
   } else if (fieldName === 'variable') {
     editForm.value.variableName = option.label;

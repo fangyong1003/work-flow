@@ -7,13 +7,13 @@
       <a-form ref="editFormRef" :model="editForm" labelWrap>
         <a-row>
           <a-col :span="24">
-            <a-form-item name="name" label="流程名称" :rules="{required: true, message: '必填项'}">
-              <a-input v-model:value.trim="editForm.name" placeholder="请输入" disabled></a-input>
+            <a-form-item name="processName" label="流程名称" :rules="{required: true, message: '必填项'}">
+              <a-input v-model:value.trim="editForm.processName" placeholder="请输入" disabled></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item name="applyRemark" label="申请说明" :rules="{required: true, message: '必填项'}">
-              <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.applyRemark"></customerQuillEditor>
+            <a-form-item name="remark" label="申请说明" :rules="{required: true, message: '必填项'}">
+              <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.remark"></customerQuillEditor>
             </a-form-item>
           </a-col>
         </a-row>
@@ -35,8 +35,8 @@ let record = ref({});
 let confirmLoading = ref(false);
 let editFormRef = ref();
 let editForm = ref({
-  name: '',
-  applyRemark: ''
+  processName: '',
+  remark: ''
 });
 let quillEditorRef = ref();
 let operationType = ref('');
@@ -45,7 +45,7 @@ function openModal(type, detail) {
   record.value = detail;
   operationType.value = type;
   nextTick(() => {
-    editForm.value.name = detail.name;
+    editForm.value.processName = detail.processName;
   });
   visible.value = true;
 }
@@ -59,18 +59,20 @@ function closeModal() {
 
 function submit() {
   let reg = /<\/?.+?\/?>/g;
-  let applyRemark = editForm.value.applyRemark.replace(reg, '');
-  if (applyRemark.length <= 0) {
-    editForm.value.applyRemark = applyRemark;
+  let remark = editForm.value.remark.replace(reg, '');
+  if (remark.length <= 0) {
+    editForm.value.remark = remark;
   }
-  editForm.value.applyRemark = formatRichTextBr(editForm.value.applyRemark);
+  editForm.value.remark = formatRichTextBr(editForm.value.remark);
   editFormRef.value.validate().then(() => {
-    let params = {companyNo: record.value.companyNo};
-    let method = '';
-    method = operationType.value === 'online' ? 'enableOtherOperator' : 'enableOperator';
-    params = Object.assign(params, editForm.value);
+    let params = {
+      workflowId: record.value.id,
+      processKey: record.value.processKey,
+      type: operationType.value,
+      remark: editForm.value.remark
+    };
     confirmLoading.value = true;
-    API[method](params).then((res) => {
+    API.workflowDefinitionSubmit(params).then((res) => {
       confirmLoading.value = false;
       if (res.code === '000000') {
         closeModal();

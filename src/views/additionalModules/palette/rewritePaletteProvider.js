@@ -111,7 +111,7 @@ class RewritePaletteProvider extends PaletteProvider {
         'bpmn:UserTask',
         'activity',
         'bpmn-icon-user-task',
-        translate('User Task')
+        translate('Create User Task')
       ),
       'create.exclusive-gateway': createAction(
         elementFactory,
@@ -135,7 +135,7 @@ class RewritePaletteProvider extends PaletteProvider {
       //   'bpmn:ServiceTask',
       //   'activity',
       //   'bpmn-icon-service-task',
-      //   translate('Service Task')
+      //   translate('ServiceTask')
       // ),
       // 'create.subprocess-expanded': {
       //   group: 'activity',

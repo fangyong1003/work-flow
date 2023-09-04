@@ -11,7 +11,7 @@
             <a-form layout="vertical" labelWrap :model="panelForm" :rules="rules" style="margin-bottom: 32px">
               <a-form-item name="taskNameZn" label="节点名称:">
                 <a-input v-model:value.trim="panelForm.taskNameZn" placeholder="请输入"
-                         :disabled="taskNameDisabled || props.showType === 'detail'"></a-input>
+                         :disabled="taskNameDisabled || props.showType === 'detail'" @change="taskNameChange"></a-input>
               </a-form-item>
               <a-form-item name="taskDefKey" label="节点code码:">
                 <a-input v-model:value.trim="panelForm.taskDefKey" placeholder="根据节点名称对应英文字母生成唯一编码"
@@ -21,8 +21,10 @@
             <component :is="elementComponent[currentElementId].renderComponent.component"
                        :elementDetail="elementComponent[currentElementId].task"
                        :showType="props.showType"
+                       :globalVariables="props.workflowDetail.variables"
                        ref="elementComponentRefs"
-                       @element-detail-change="elementValue => elementDetailChange(elementValue)"/>
+                       @refresh-config="elementValue => refreshConfig(elementValue)"
+                       @refresh-task="item => refreshTask(item)"/>
           </a-card>
         </a-tab-pane>
         <a-tab-pane tab="消息设置" key="2" v-if="isShowMessage">
@@ -61,7 +63,6 @@ import StartEvent from "@/views/additionalModules/panel/element/startEvent.vue";
 import MessageEvent from "@/views/additionalModules/panel/element/messageEvent.vue";
 import EndEvent from "@/views/additionalModules/panel/element/endEvent.vue";
 import UserTask from "@/views/additionalModules/panel/element/userTask.vue";
-import ExclusiveGateway from "@/views/additionalModules/panel/element/exclusiveGateway.vue";
 import ServiceTask from "@/views/additionalModules/panel/element/ServiceTask.vue";
 import UserAPI from "@/api/user";
 import Subprocess from "@/views/additionalModules/panel/element/subprocess.vue";
@@ -109,7 +110,6 @@ function getRoles() {
 
 function init(modeler) {
   translate = modeler.get('translate');
-  // !currentElementId.value && setCurrentElement(null);
   addListener(modeler);
 }
 
@@ -181,7 +181,7 @@ function addListener(modeler) {
     }
   });
 
-  modeler.on('element.dblclick', ({element}) => {
+  modeler.on('element.dblclick', ({element, originalEvent}) => {
     if (props.showType === 'detail') {
       return;
     }
@@ -189,7 +189,8 @@ function addListener(modeler) {
     if (businessObject.sourceRef) {
       let sourceRefType = businessObject.sourceRef.$type;
       if (sourceRefType === 'bpmn:ExclusiveGateway') {
-        exclusiveGatewayConditionRef && exclusiveGatewayConditionRef.value.openModal(elementComponent[currentElementId.value].task);
+        originalEvent.preventDefault();
+        exclusiveGatewayConditionRef && exclusiveGatewayConditionRef.value.openModal(elementComponent[element.id].task);
       }
     }
   });
@@ -234,7 +235,7 @@ const setCurrentElement = debounce((activatedElement) => {
     };
     elementComponent[activatedElement.id].task = panelForm.value;
     if (getEventType(activatedElement, 'bpmn:UserTask')) {
-      setNameValue(activatedElement, panelForm.value.taskNameZn, store);
+      setNameValue(activatedElement, panelForm.value.taskNameZn, store.state.bpmnModeler.modeling);
     }
   } else {
     panelForm.value = {
@@ -274,12 +275,10 @@ function setCurrentComponents(element) {
     renderComponent = {key: 'UserTask', component: UserTask};
     messageTriggerBtnOptions = [
       {value: '同意', label: '同意'},
-      {value: '退回', label: '退回'}
+      {value: '退回', label: '退回'},
+      {value: '不通过', label: '不通过'}
     ];
-  } else if (getEventType(element, 'bpmn:ExclusiveGateway')) {
-    isShowMessage.value = false;
-    renderComponent = {key: 'ExclusiveGateway', component: ExclusiveGateway};
-  } else if (getEventType(element, 'bpmn:ParallelGateway')) {
+  } else if (getEventType(element, 'bpmn:ExclusiveGateway') || getEventType(element, 'bpmn:ParallelGateway')) {
     isShowMessage.value = false;
   } else if (getEventType(element, 'bpmn:ServiceTask')) {
     isShowMessage.value = false;
@@ -309,12 +308,28 @@ function tabClick(targetKey) {
   }
 }
 
+function taskNameChange(event) {
+  let value = event.currentTarget.value;
+  let activeElement = store.state.bpmnModeler.activeElement;
+  if (getEventType(activeElement, 'bpmn:UserTask')) {
+    setNameValue(activeElement, value, store.state.bpmnModeler.modeling);
+  }
+}
+
 function refreshMessage(messageTriggers) {
   let task = elementComponent[currentElementId.value].task;
   task.messageTriggers = [...messageTriggers.btnTrigger, ...messageTriggers.timeoutTrigger];
 }
 
-function elementDetailChange(panelForm) {
+function refreshTask(item) {
+  debugger
+  let task = elementComponent[currentElementId.value].task;
+  task.assignRules = item.assignRules;
+  task.customForm = Object.keys(item.customForm).length > 0 ? item.customForm : null;
+  task.variables = item.variables;
+}
+
+function refreshConfig(panelForm) {
   let task = elementComponent[currentElementId.value].task;
   task.config = {...task.config, ...panelForm};
 }

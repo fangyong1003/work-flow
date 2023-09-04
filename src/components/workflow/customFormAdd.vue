@@ -9,14 +9,14 @@
             <a-form-item name="type" label="定制页面名称">
               <a-select v-model:value="editForm.type" placeholder="请选择"
                         show-search :filter-option="true"
-                        :options="roleOption" option-filter-prop="name"
-                        :field-names="{ label: 'name', value: 'roleNo' }"
+                        :options="formOption" option-filter-prop="name"
+                        :field-names="{ label: 'type', value: 'name' }"
                         @change="customFormChange"/>
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item name="remarks" label="定制页面说明">
-              <a-input v-model:value.trim="editForm.remarks" placeholder="请输入" disabled></a-input>
+            <a-form-item name="description" label="定制页面说明">
+              <a-input v-model:value.trim="editForm.description" placeholder="请输入" disabled></a-input>
             </a-form-item>
           </a-col>
         </a-row>
@@ -26,41 +26,45 @@
 </template>
 
 <script setup>
-import {nextTick, reactive, ref} from "vue";
+import {nextTick, onMounted, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
-import UserAPI from "@/api/user";
+import API from "@/api/workflow";
 
 let emit = defineEmits(['refreshMessage']);
 let visible = ref(false);
 let confirmLoading = ref(false);
 let editFormRef = ref();
 let rules = reactive({
-  id: [{required: true, message: '必填项'}]
+  type: [{required: true, message: '必填项'}]
 });
 let editForm = ref({
-  id: '',
+  code: '',
   type: '',
-  remarks: ''
+  description: ''
 });
-let roleOption = ref([]);
+let formOption = ref([]);
+
+onMounted(() => {
+  getFormList();
+});
 
 function openModal(detail) {
+  debugger
   visible.value = true;
   if (detail && Object.keys(detail).length > 0) {
     nextTick(() => {
       editForm.value = {
-        id: detail.id,
+        code: detail.code,
         type: detail.type,
-        remarks: detail.remarks
+        description: detail.description
       };
     });
   }
-  getRoles();
 }
 
 function closeModal() {
   editFormRef.value.resetFields();
-  editForm.value.type = '';
+  editForm.value.code = '';
   confirmLoading.value = false;
   visible.value = false;
 }
@@ -75,19 +79,23 @@ function submit() {
   });
 }
 
-function getRoles() {
-  UserAPI.getAllRoleList().then(res => {
+function getFormList() {
+  let params = {
+    enablePaging: false,
+    name: ''
+  };
+  API.workflowFormList(params).then((res) => {
     if (res.code === '000000') {
-      roleOption.value = res.data || [];
+      formOption.value = res.data.list  || [];
     } else {
-      roleOption.value = [];
+      formOption.value = [];
       message.error(res.msg);
     }
   });
 }
 
-function customFormChange() {
-  editForm.value.remarks = '';
+function customFormChange(value, option) {
+  editForm.value.description = option.description;
 }
 
 defineExpose({

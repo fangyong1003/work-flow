@@ -26,11 +26,12 @@
           <a-col :span="12">
             <a-form-item name="noticerTypes" label="提醒对象">
               <a-select v-model:value="editForm.noticerTypes" placeholder="请选择" mode="multiple"
-                        @change="noticerTypesChange">
+                        @change="noticerTypesChange" :show-search="false">
                 <a-select-option value="oper">指定人员</a-select-option>
                 <a-select-option value="group">指定角色</a-select-option>
                 <a-select-option value="applier">申请人</a-select-option>
                 <a-select-option value="all">所有审批人</a-select-option>
+                <a-select-option value="currentApplier" v-if="messageType === 'timeout'">当前审批人</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -54,9 +55,7 @@
           <a-col :span="24" v-if="editForm.noticerTypes.join(',').includes('oper')">
             <a-form-item name="operators" label="指定人员">
               <a-select v-model:value="editForm.operators" placeholder="请输入" show-search mode="multiple"
-                        :filter-option="true" option-filter-prop="name"
-                        :not-found-content="fetching ? undefined : null"
-                        @search="handleSearch">
+                        :filter-option="filterOption">
                 <a-select-option v-for="item in operatorOption" :value="item.operatorNo" :label="item.name"
                                  :key="item.operatorNo" :mobile="item.mobile">
                   <span :title="item.mobile ? (item.name + '(' + item.mobile + ')') : item.name">
@@ -69,8 +68,8 @@
           <a-col :span="24" v-if="editForm.noticerTypes.join(',').includes('group')">
             <a-form-item name="groups" label="指定角色">
               <a-select v-model:value="editForm.groups" placeholder="请选择"
-                        show-search :filter-option="true" mode="multiple"
-                        option-filter-prop="name">
+                        show-search mode="multiple"
+                        :filter-option="filterOption">
                 <a-select-option v-for="item in roleOption" :value="item.roleNo" :label="item.name"
                                  :key="item.roleNo" :operatorName="item.operatorName">
                   <span :title="item.operatorName ? (item.name + '(' + item.operatorName + ')') : item.name">
@@ -97,9 +96,7 @@
 
 <script setup>
 import {nextTick, onMounted, reactive, ref} from "vue";
-import {message} from 'ant-design-vue';
 import UserAPI from "@/api/user";
-import {debounce} from "lodash-es";
 
 let props = defineProps({triggerBtnOptions: {type: Array}});
 let emit = defineEmits(['refreshMessage']);
@@ -131,11 +128,10 @@ let editForm = ref({
 let channelsOptions = ['企业微信', '短信'];
 let roleOption = ref([]);
 let operatorOption = ref([]);
-let fetching = ref(false);
-let lastFetchId = 0;
 
 onMounted(() => {
   getRoles();
+  getOperators();
 });
 
 function openModal(type, detail) {
@@ -167,8 +163,6 @@ function closeModal() {
   editForm.value.triggerType = '';
   editForm.value.enable = false;
   confirmLoading.value = false;
-  fetching.value = false;
-  lastFetchId = 0;
   visible.value = false;
 }
 
@@ -188,31 +182,19 @@ function getRoles() {
       roleOption.value = res.data || [];
     } else {
       roleOption.value = [];
-      message.error(res.msg);
     }
   });
 }
 
-let handleSearch = debounce((value) => {
-  if (value !== '') {
-    fetching.value = true;
-    lastFetchId += 1;
-    let fetchId = lastFetchId;
-    UserAPI.getAllOperatorList({name: value}).then(res => {
-      if (fetchId !== lastFetchId) {
-        return;
-      }
-      fetching.value = false;
-      if (res.code === '000000') {
-        let data = res.data || [];
-        operatorOption.value = data || [];
-      } else {
-        operatorOption.value = [];
-        message.error(res.msg);
-      }
-    });
-  }
-}, 500);
+function getOperators() {
+  UserAPI.getAllOperatorList({name: ''}).then(res => {
+    if (res.code === '000000') {
+      operatorOption.value = res.data || [];
+    } else {
+      operatorOption.value = [];
+    }
+  });
+}
 
 function noticerTypesChange(value) {
   if (value.join(',').indexOf('oper') === -1) {
@@ -222,6 +204,10 @@ function noticerTypesChange(value) {
     editForm.value.groups = [];
   }
 }
+
+let filterOption = (inputValue, option) => {
+  return option.label.toLowerCase().indexOf(inputValue.toLowerCase()) >= 0;
+};
 
 defineExpose({
   openModal

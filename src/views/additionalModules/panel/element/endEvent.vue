@@ -15,12 +15,12 @@ import {useStore} from "vuex";
 import {getWorkflowValue} from "@/utils/bpmnUtil";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}, showType: {type: String, default: 'apply'}});
-let emit = defineEmits(['elementDetailChange']);
+let emit = defineEmits(['refreshConfig']);
 let store = useStore();
 let panelForm = ref({enableApostille: true});
 
 watch(() => panelForm.value, (val) => {
-  emit('elementDetailChange', val);
+  emit('refreshConfig', val);
 }, {
   deep: true
 });

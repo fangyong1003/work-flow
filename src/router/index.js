@@ -86,26 +86,6 @@ router.beforeEach((to, from, next) => {
     if (window.localStorage.getItem('loginUserMsg') && JSON.parse(window.localStorage.getItem('loginUserMsg'))) {// 已登陆
       let menuList = window.localStorage.getItem('loginRouter') ? JSON.parse(window.localStorage.getItem('loginRouter')) : [];
       store.state.sidebarMenuList = menuList;
-      //todo
-      menuList.push({
-        "type": "1",
-        "status": "0",
-        "name": "工作流",
-        "parentPermsNo": "sys:znjf",
-        "permsNo": "sys:workflow",
-        "meta": [
-          "sys:workflow:button:add",
-          "sys:workflow:button:update",
-          "sys:workflow:button:config",
-          "sys:workflow:button:check",
-          "sys:workflow:button:view"
-        ],
-        "href": "/workflow",
-        "path": "views/modules/workflow/workflowApply",
-        "iconCls": "rule",
-        "sort": "4",
-        "tmenuSubordinateList": []
-      })
       fnAddDynamicMenuRoutes(menuList);
       next({...to, replace: true});
     } else {// 未登录

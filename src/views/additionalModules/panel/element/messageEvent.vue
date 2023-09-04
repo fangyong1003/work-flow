@@ -26,7 +26,7 @@ import API from "@/api/workflow";
 import {getWorkflowValue} from "@/utils/bpmnUtil";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}, showType: {type: String, default: 'apply'}});
-let emit = defineEmits(['elementDetailChange']);
+let emit = defineEmits(['refreshConfig']);
 let store = useStore();
 let panelForm = ref({
   messageCode: '',
@@ -35,7 +35,7 @@ let panelForm = ref({
 let messageOptions = ref([]);
 
 watch(() => panelForm.value, (val) => {
-  emit('elementDetailChange', val);
+  emit('refreshConfig', val);
 }, {
   deep: true
 });

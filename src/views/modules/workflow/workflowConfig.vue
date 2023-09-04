@@ -50,7 +50,6 @@ let props = defineProps({
 });
 let workflowEnableRef = ref();
 let workflowConfigModelRef = ref();
-let modeler = null;
 let minimap = null;
 let gridModule = null;
 let canvas = null;
@@ -104,8 +103,8 @@ function processValidator() {
 
 async function save() {
   try {
+    debugger
     let {xml} = await store.state.bpmnModeler.modeler.saveXML();
-    console.log(xml);
     let submitInfo = workflowConfigModelRef.value.getSubmitInfo();
     if (!submitInfo) {
       return;

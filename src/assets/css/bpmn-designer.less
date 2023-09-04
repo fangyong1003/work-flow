@@ -4,6 +4,7 @@
 @import 'bpmn-js-properties-panel/dist/assets/properties-panel.css';
 @import 'bpmn-js-properties-panel/dist/assets/element-templates.css';
 @import 'diagram-js-minimap/assets/diagram-js-minimap.css';
+//@import 'bpmn-js-bpmnlint/dist/assets/css/bpmn-js-bpmnlint.css';
 
 .workflow {
   height: 100%;
@@ -41,7 +42,11 @@
 
           .customer-icon-context-pad {
             display: flex;
-            margin-bottom: 12px;;
+            cursor: pointer;
+
+            &:not(:last-child) {
+              margin-bottom: 12px;
+            }
           }
         }
       }
@@ -92,16 +97,16 @@
               font-family: @font-family-Medium;
               color: #000000;
               margin-bottom: 17px;
+            }
 
-              &.ant-form-item-required::before {
-                display: inline-block;
-                margin-right: 4px;
-                color: #ff4d4f;
-                font-size: 14px;
-                font-family: SimSun, sans-serif;
-                line-height: 1;
-                content: '*';
-              }
+            .ant-form-item-required::before {
+              display: inline-block;
+              margin-right: 4px;
+              color: #ff4d4f;
+              font-size: 14px;
+              font-family: SimSun, sans-serif;
+              line-height: 1;
+              content: '*';
             }
 
             .operation-form-item + .operation-form-item {
@@ -167,13 +172,13 @@
 
           .trigger {
             background: #F8F8F8;
-            padding: 8px 8px 17px 8px;
+            padding: 8px 8px 16px 8px;
 
             .trigger-padding {
               margin-top: 16px;
             }
 
-            .trigger-lebel {
+            .trigger-label {
               color: #5D5D5D;
             }
 
@@ -183,9 +188,11 @@
 
             .trigger-tip {
               overflow: hidden;
-              white-space: nowrap;
               text-overflow: ellipsis;
-              word-break: keep-all;
+              word-break: break-all;
+              display: -webkit-box;
+              -webkit-line-clamp: 2;
+              -webkit-box-orient: vertical;
             }
 
             .trigger-icon {

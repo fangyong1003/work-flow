@@ -58,5 +58,5 @@ export default {
   //表单是否关联
   workflowFormUsing: params => {
     return API.POST(`/workflow/${base}/form/using`, params);
-  },
+  }
 };

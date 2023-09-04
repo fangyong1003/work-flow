@@ -10,7 +10,7 @@
             <a-form-item name="name" label="变量字段名称">
               <a-input v-model:value.trim="editForm.name" placeholder="请输入"></a-input>
               <a-form-item-rest>
-                <a-checkbox v-model:checked="editForm.mandatory" value="mandatory" class="customer-checkbox">必填
+                <a-checkbox v-model:checked="editForm.mandatory" class="customer-checkbox">必填
                 </a-checkbox>
               </a-form-item-rest>
             </a-form-item>
@@ -73,9 +73,10 @@ let rules = reactive({
 let editForm = ref({
   name: '',
   code: '',
-  mandatory: '',
+  mandatory: true,
   type: '',
-  variables: [{options: ''}]
+  options: '',
+  variables: []
 });
 let typeOptions = [
   {value: 'text', label: '文本'},
@@ -89,6 +90,7 @@ let fetching = ref(false);
 let lastFetchId = 0;
 
 function openModal(detail) {
+  debugger
   visible.value = true;
   if (detail && Object.keys(detail).length > 0) {
     nextTick(() => {
@@ -105,7 +107,7 @@ function openModal(detail) {
 
 function closeModal() {
   editFormRef.value.resetFields();
-  editForm.value.variables = [{options: ''}];
+  editForm.value.variables = [];
   operatorOption.value = [];
   confirmLoading.value = false;
   fetching.value = false;
@@ -149,9 +151,11 @@ let handleSearch = debounce((value) => {
   }
 }, 500);
 
-function typeChange() {
+function typeChange(value) {
   editForm.value.options = '';
-  editForm.value.variables = [{options: ''}];
+  if(value === 'dropbox' || value === 'checkbox') {
+    editForm.value.variables = [{options: ''}];
+  }
 }
 
 function addVariables() {

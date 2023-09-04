@@ -15,6 +15,9 @@ import BpmnViewer from 'bpmn-js/lib/Viewer';
 import minimapModule from 'diagram-js-minimap';
 //网格
 import gridModule from 'diagram-js-grid';
+//流程校验
+import lintModule from 'bpmn-js-bpmnlint';
+// import bpmnlintConfig from '.bpmnlintrc'
 import translateLocale from '@/i18n/translateUtil';
 import {markRaw, onMounted, ref, watch} from "vue";
 import {useStore} from "vuex";
@@ -84,9 +87,13 @@ function initModeler() {
         translateLocaleModule,
         minimapModule,
         gridModule,
+        lintModule,
         RewritePaletteProvider,
         RewriteContextPadProvider
-      ]
+      ],
+      // linting: {
+      //   bpmnlint: bpmnlintConfig
+      // },
     });
   }
   store.dispatch('bpmnModeler/setModeler', {modeler: markRaw(bpmnModeler), showType: props.showType});

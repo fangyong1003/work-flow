@@ -7,7 +7,7 @@ export function isStartEvent(element) {
 }
 
 export function isMessageStartEvent(element) {
-  let isMessageEventDefinition = hasEventDefinition(element, 'bpmn:MessageEventDefinition')
+  let isMessageEventDefinition = hasEventDefinition(element, 'bpmn:MessageEventDefinition');
   return is(element, 'bpmn:StartEvent') && isMessageEventDefinition;
 }
 
@@ -60,9 +60,7 @@ export function getNameValue(element) {
 }
 
 // 根据输入内容设置 name 属性
-export function setNameValue(element, value, store) {
-  const modeling = store.state.bpmnModeler.modeling;
-
+export function setNameValue(element, value, modeling) {
   if (isAny(element, ['bpmn:Collaboration', 'bpmn:DataAssociation', 'bpmn:Association'])) {
     return undefined;
   }

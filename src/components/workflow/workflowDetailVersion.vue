@@ -16,11 +16,11 @@
         <table class="tableStyle" :style="{marginBottom: props.workflowDetail.variables.length > 0 ? '16px' : 0}">
           <tr>
             <td>审核类型</td>
-            <td colspan="3">{{ props.workflowDetail.type }}</td>
+            <td colspan="3">{{ props.workflowDetail.statusDescription }}</td>
           </tr>
           <tr>
             <td>上线说明</td>
-            <td colspan="3">{{ props.workflowDetail.remark }}</td>
+            <td colspan="3">{{ props.workflowDetail.applyRemark }}</td>
           </tr>
           <tr>
             <td>流程名称</td>
@@ -30,9 +30,9 @@
           </tr>
           <tr>
             <td>部分人员可发起</td>
-            <td>{{ props.workflowDetail.limit }}</td>
+            <td>{{ props.workflowDetail.limit ? '是' : '否' }}</td>
             <td>可发起角色</td>
-            <td>{{ props.workflowDetail.limitGroups && props.workflowDetail.limitGroups.join(',') }}</td>
+            <td>{{ props.workflowDetail.limitGroupDescriptions && props.workflowDetail.limitGroupDescriptions.join(',') }}</td>
           </tr>
           <tr>
             <td>有无变量</td>
@@ -40,19 +40,24 @@
           </tr>
           <tr v-if="props.showType !== 'approval'">
             <td>审批说明</td>
-            <td colspan="3" v-html="props.workflowDetail.applyRemark"></td>
+            <td colspan="3" v-html="props.workflowDetail.approvalRemark"></td>
           </tr>
         </table>
         <a-table v-if="props.workflowDetail.variables.length > 0" bordered
                  :data-source="props.workflowDetail.variables" :columns="variablesColumns"
                  :row-key="record => record.code" :pagination="false" :scroll="{x: 'max-content'}"
                  class="ant-table-detail">
+          <template #bodyCell="{ record, column }">
+            <template v-if="column.dataIndex === 'type'">
+              <span>{{ formatType(record.type) }}</span>
+            </template>
+          </template>
         </a-table>
         <a-form ref="editFormRef" :model="editForm" labelWrap v-if="props.showType === 'approval'">
           <a-row>
             <a-col :span="24">
-              <a-form-item name="remark" label="审批说明" :rules="{required: true, message: '必填项'}">
-                <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.remark"
+              <a-form-item name="approvalRemark" label="审批说明" :rules="{required: true, message: '必填项'}">
+                <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.approvalRemark"
                                      placeholder="请输入审批说明，最多输入500个字"></customerQuillEditor>
               </a-form-item>
             </a-col>
@@ -100,7 +105,7 @@ let variablesColumns = [
     align: 'center'
   }
 ];
-let editForm = ref({remark: ''});
+let editForm = ref({approvalRemark: ''});
 let editFormRef = ref();
 let quillEditorRef = ref();
 
@@ -112,7 +117,7 @@ function handleOperation(result) {
   let params = {
     workflowId: props.workflowDetail.id,
     processKey: props.workflowDetail.processKey,
-    remark: editForm.value.remark,
+    approvalRemark: editForm.value.approvalRemark,
     result: result
   };
   API.approvalWorkflowDefinition(params).then((res) => {
@@ -135,6 +140,15 @@ function resetTabs() {
 function goBack(isQuery) {
   resetTabs();
   emit('goBack', isQuery);
+}
+
+function formatType(type) {
+  switch (type) {
+    case 'text':
+      return '字符串';
+    default:
+      return type;
+  }
 }
 
 defineExpose({resetTabs});

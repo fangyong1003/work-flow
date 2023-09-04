@@ -33,9 +33,6 @@ let historyVersionRef = ref();
 
 function tabClick(targetKey) {
   tabsActiveKey.value = targetKey;
-  // if (targetKey === '1') {
-  //   WorkflowDetailVersionRef && WorkflowDetailVersionRef.value;
-  // }
   if (targetKey === '2') {
     nextTick(() => {
       WorkflowDetailVersionRef && WorkflowDetailVersionRef.value.resetTabs();
