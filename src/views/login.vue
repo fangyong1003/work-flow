@@ -121,9 +121,10 @@
 </template>
 <script>
 import API from '@/api/user';
+import API1 from '@/api/operator';
 import * as ww from '@wecom/jssdk';
 import {message} from "ant-design-vue";
-
+import {addMask} from '@/utils';
 export default {
   data() {
     return {
@@ -174,7 +175,7 @@ export default {
   methods: {
     fetchData() {
       this.isOri = false;
-      API.getcodePage().then((res) => {
+      API1.getcodePage().then((res) => {
         if (res.code === '000000') {
           this.wwLogin(res.data);
         }
@@ -215,7 +216,7 @@ export default {
     },
     getCacheLogin(code, state) {
       if (code != '') {
-        API.wxCodeLogin({
+        API1.wxCodeLogin({
           'code': code,
           'state': state,
           "channel": "RISK4.0"
@@ -309,7 +310,7 @@ export default {
       this.$store.dispatch('userInfoAction', loginUserMsg);
       localStorage.setItem('accessToken', JSON.stringify(loginInfo.token));
       this.$store.dispatch('tokenAction', loginInfo.token);
-
+      addMask();
       API.getAuthMenuList({name: ''}).then((menuList) => {
         if (menuList.code === '000000' && menuList.data && menuList.data.length > 0) {
           let menus = menuList.data || [];
@@ -318,25 +319,25 @@ export default {
           this.$store.state.contentTabs = [];
           this.$router.push({path: '/'});
         } else {
-          this.$router.push({path: '/'});
+          this.$router.push({path: '/404'});
         }
       });
     },
     changeCode() {
       this.codeLoading = true;
       API.checkCode({
-          phone: this.$getRsaCode(this.forgetCode.phone),
-          code:this.$getRsaCode(this.forgetCode.code),
-        }).then((res) => {
-          if (res.code == '000000') {
-            this.step = 2;
-            this.forgetPwd.newPwd = '';
-            this.forgetPwd.newPwds = '';
-          } else {
-            message.error(res.msg);
-          }
-          this.codeLoading = false;
-        });
+        phone: this.$getRsaCode(this.forgetCode.phone),
+        code:this.$getRsaCode(this.forgetCode.code),
+      }).then((res) => {
+        if (res.code == '000000') {
+          this.step = 2;
+          this.forgetPwd.newPwd = '';
+          this.forgetPwd.newPwds = '';
+        } else {
+          message.error(res.msg);
+        }
+        this.codeLoading = false;
+      });
 
     },
     changePwd() {

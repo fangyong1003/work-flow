@@ -27,7 +27,7 @@
               </a>
               <a-button type="primary" @click="search">查询</a-button>
               <a-button @click="reset">重置</a-button>
-              <a-button type="primary" v-if="hasBtnAuth($route.meta.permissions, 'sys:workflow:button:add')"
+              <a-button type="primary" v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:add')"
                         @click="edit('add')">新增
               </a-button>
             </div>
@@ -80,22 +80,22 @@ let expand = ref(false);
 let buttons = [
   {
     text: '编辑',
-    visible: (record) => hasBtnAuth(route.meta.permissions, 'sys:workflow:button:update') && record.status !== '1' && record.status !== '2',
+    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:basic') && record.status !== '1' && record.status !== '2',
     click: (record) => edit('edit', record)
   },
   {
     text: '流程配置',
-    visible: (record) => hasBtnAuth(route.meta.permissions, 'sys:workflow:button:config') && record.status !== '1' && record.status !== '2',
+    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:detail') && record.status !== '1' && record.status !== '2',
     click: (record) => openModal(record, 'config')
   },
   {
     text: '审核',
-    visible: (record) => hasBtnAuth(route.meta.permissions, 'sys:workflow:button:check') && (record.status === '1' || record.status === '2'),
+    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:review') && (record.status === '1' || record.status === '2'),
     click: (record) => openModal(record, 'reCheck')
   },
   {
     text: '查看',
-    visible: (record) => hasBtnAuth(route.meta.permissions, 'sys:workflow:button:view') && record.status !== '0',
+    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:view') && record.status !== '0',
     click: (record) => openModal(record, 'detail')
   }
 ];

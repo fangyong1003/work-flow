@@ -2,11 +2,18 @@
 <template>
   <div v-if="props.visible" class="workflow">
     <a-row class="header" v-if="props.showType !== 'detail'">
-      <!--             v-if="hasBtnAuth($route.meta.permissions, 'sys:role:button:add')"-->
-      <a-button type="primary" @click="processValidator">流程校验</a-button>
-      <a-button type="primary" @click="save">保存</a-button>
-      <a-button type="primary" @click="openModal('online')">上线</a-button>
-      <a-button type="primary" @click="openModal('offline')">下线</a-button>
+      <a-button type="primary" @click="processValidator"
+                v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:verify')">流程校验
+      </a-button>
+      <a-button type="primary" @click="save"
+                v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:save')">保存
+      </a-button>
+      <a-button type="primary" @click="openModal('online')"
+                v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:online')">上线
+      </a-button>
+      <a-button type="primary" @click="openModal('offline')"
+                v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:offline')">下线
+      </a-button>
       <a-button @click="goBack(false)">关闭</a-button>
       <a-button type="primary" @click="openXMLPreviewModel">预览</a-button>
     </a-row>
@@ -139,7 +146,7 @@ function zoomReset(newScale) {
 }
 
 function zoomOut() {
-  if(currentScale.value > 0) {
+  if (currentScale.value > 0) {
     currentScale.value = new Big(currentScale.value).minus(0.1).toNumber();
     zoomReset(currentScale.value);
   }

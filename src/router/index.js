@@ -1,5 +1,5 @@
 import {createRouter, createWebHistory} from 'vue-router';
-import {isURL} from '@/utils';
+import {isURL,addMask} from '@/utils';
 import store from '../store';
 import API from '@/api/user';
 
@@ -70,7 +70,7 @@ router.beforeEach((to, from, next) => {
   // if (to.meta.title) {// 修改标题
   //   document.title = to.meta.title;
   // }
-  if (to.path === '/login') {
+  if(to.path === '/login') {
     router.removeRoute('main');
     router.addRoute(moduleRoutes);
   }
@@ -106,7 +106,8 @@ function tokenLogin(token) {
       localStorage.setItem('accessToken', JSON.stringify(res.data?.token));
       store.dispatch('tokenAction', res.data?.token);
       getCryptoKey();
-      router.push({path: '/'});
+      slideRouter(res)
+      // router.push({path: '/home'});
     } else {
       router.push({path: '/login'});
     }
@@ -118,6 +119,28 @@ function getCryptoKey() {
     if (res.code === '000000') {
       localStorage.setItem('publicKey', JSON.stringify(res.data ? res.data.publicKey : ''));
       store.dispatch('publicKeyAction', res.data ? res.data.publicKey : '');
+    }
+  });
+}
+
+function  slideRouter(userInfo) {
+  let loginInfo = userInfo.data || {};
+  let loginUserMsg = !loginInfo.operator ? loginInfo : loginInfo.operator;
+  localStorage.setItem('loginUserMsg', JSON.stringify(loginUserMsg));
+  store.dispatch('userInfoAction', loginUserMsg);
+  localStorage.setItem('accessToken', JSON.stringify(loginInfo.token));
+  store.dispatch('tokenAction', loginInfo.token);
+
+  addMask();
+  API.getAuthMenuList({name: ''}).then((menuList) => {
+    if (menuList.code === '000000' && menuList.data && menuList.data.length > 0) {
+      let menus = menuList.data || [];
+      localStorage.setItem('loginRouter', JSON.stringify(menus));
+      store.state.sidebarMenuList = menus;
+      store.state.contentTabs = [];
+      router.push({path: '/'});
+    } else {
+      router.push({path: '/404'});
     }
   });
 }

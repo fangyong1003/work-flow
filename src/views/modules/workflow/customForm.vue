@@ -11,7 +11,7 @@
           <div class="ant-form-item-btn">
             <a-button type="primary" @click="search">查询</a-button>
             <a-button @click="reset">重置</a-button>
-            <a-button type="primary" v-if="hasBtnAuth($route.meta.permissions, 'sys:menu:button:add')"
+            <a-button type="primary" v-if="hasBtnAuth($route.meta.permissions, 'workflow:form:add')"
                       @click="edit('add')">新增
             </a-button>
           </div>
@@ -24,9 +24,9 @@
                :row-class-name="(_record, index) => (index % 2 === 1 ? 'table-striped' : null)">
         <template #bodyCell="{ record, column }">
           <template v-if="column.dataIndex === 'operation'">
-            <a v-if="hasBtnAuth($route.meta.permissions, 'sys:menu:button:update')"
+            <a v-if="hasBtnAuth($route.meta.permissions, 'workflow:form:edit')"
                @click="edit('edit',record)">编辑</a>
-            <a v-if="hasBtnAuth($route.meta.permissions, 'sys:menu:button:add:son')"
+            <a v-if="hasBtnAuth($route.meta.permissions, 'workflow:form:delete')"
                @click="del( record)">删除</a>
           </template>
         </template>
@@ -43,7 +43,7 @@ import {onMounted, reactive, ref} from "vue";
 import {Modal, message} from 'ant-design-vue';
 import API from '@/api/workflow';
 import Pagination from "@/components/common/pagination.vue";
-import CustomFormEdit from "@/components/auth/customFormEdit.vue";
+import CustomFormEdit from "@/components/workflow/customFormEdit.vue";
 import {hasBtnAuth} from "@/utils";
 
 let queryFormRef = ref();

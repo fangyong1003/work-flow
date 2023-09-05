@@ -6,8 +6,14 @@
           :type="props.showType !== 'approval' ? 'card' : 'line'">
     <template #rightExtra>
       <a-row class="header">
-        <a-button type="primary" @click="handleOperation('pass')" v-if="props.showType === 'approval'">通过</a-button>
-        <a-button type="primary" @click="handleOperation('reject')" v-if="props.showType === 'approval'">不通过</a-button>
+        <a-button type="primary" @click="handleOperation('pass')"
+                  v-if="props.showType === 'approval' && hasBtnAuth($route.meta.permissions, 'workflow:manage:review')">
+          通过
+        </a-button>
+        <a-button type="primary" @click="handleOperation('reject')"
+                  v-if="props.showType === 'approval' && hasBtnAuth($route.meta.permissions, 'workflow:manage:review')">
+          不通过
+        </a-button>
         <a-button @click="goBack(false)" v-if="props.showType !== 'detail'">关闭</a-button>
       </a-row>
     </template>
@@ -32,7 +38,10 @@
             <td>部分人员可发起</td>
             <td>{{ props.workflowDetail.limit ? '是' : '否' }}</td>
             <td>可发起角色</td>
-            <td>{{ props.workflowDetail.limitGroupDescriptions && props.workflowDetail.limitGroupDescriptions.join(',') }}</td>
+            <td>{{
+                props.workflowDetail.limitGroupDescriptions && props.workflowDetail.limitGroupDescriptions.join(',')
+              }}
+            </td>
           </tr>
           <tr>
             <td>有无变量</td>
@@ -73,6 +82,7 @@
 
 <script setup>
 import {computed, ref} from "vue";
+import {hasBtnAuth} from "@/utils";
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 import WorkflowConfig from "@/views/modules/workflow/workflowConfig.vue";
 import API from "@/api/workflow";

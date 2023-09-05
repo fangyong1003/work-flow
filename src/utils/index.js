@@ -1,3 +1,5 @@
+import store from '@/store';
+
 /**
  * 获取assets资源
  * @param path
@@ -155,4 +157,23 @@ export function getQueryString(name) {
       return unescape(r[2]);
   }
   return null;
+}
+
+export function addMask() {
+  let tt = store.state.loginUserMsg;
+  let str = tt.companyName+tt.mobile.slice(7)
+  let can = document.createElement('canvas');
+  let body = document.body;
+  body.appendChild(can);
+  can.width=500;
+  can.height=310;
+  can.style.display='none';
+  let cans = can.getContext('2d');
+  cans.rotate(-20*Math.PI/200);
+  cans.font = "16px Microsoft JhengHei";
+  cans.fillStyle = "rgba(10, 10, 10, 0.80)";
+  cans.textAlign = 'left';
+  cans.textBaseline = 'Middle';
+  cans.fillText(str,can.width/3,can.height/2);
+  body.style.backgroundImage="url("+can.toDataURL("image/png")+")";
 }

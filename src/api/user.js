@@ -32,13 +32,58 @@ export default {
   },
 
   /*菜单*/
+  getAllMenuList: params => {//所有菜单列表
+    return API.POST(`/risk/manage/${base}/permission/menu/all/list`, params);
+  },
   getAuthMenuList: params => {//授权菜单列表
     return API.POST(`/risk/manage/${base}/permission/menu/list`, params);
+  },
+  getEnableMenuList: params => {//已启用菜单列表
+    return API.POST(`/risk/manage/${base}/permission/menu/enable/list`, params);
+  },
+  getMenuByPermsNo: params => {//根据菜单编号查询菜单名称
+    return API.GET(`/risk/manage/${base}/permission/menu/get`, params);
+  },
+  addMenu: params => {//添加菜单
+    return API.POST(`/risk/manage/${base}/permission/menu/add`, params);
+  },
+  updateMenu: params => {//修改菜单
+    return API.POST(`/risk/manage/${base}/permission/menu/update`, params);
+  },
+  dragMenu: params => {//拖拽菜单
+    return API.POST(`/risk/manage/${base}/permission/menu/drag`, params);
+  },
+  checkMenu: params => {//菜单禁用校验
+    return API.GET(`/risk/manage/${base}/permission/menu/off/check`, params);
+  },
+  offOrOnMenu: params => {//菜单启用/禁用
+    return API.POST(`/risk/manage/${base}/permission/menu/off/on`, params);
   },
 
   /*角色*/
   getAllRoleList: params => {//所有启用角色列表
     return API.POST(`/risk/manage/${base}/permission/role/for/list`, params);
+  },
+  getRoleList: params => {//角色列表
+    return API.POST(`/risk/manage/${base}/permission/role/list`, params);
+  },
+  addRole: params => {//新增角色
+    return API.POST(`/risk/manage/${base}/permission/role/add`, params);
+  },
+  updateRole: params => {//修改角色
+    return API.POST(`/risk/manage/${base}/permission/role/update`, params);
+  },
+  offOrOnRole: params => {//启用/禁用角色
+    return API.POST(`/risk/manage/${base}/permission/role/off/on`, params);
+  },
+  authorizeRole: params => {//角色授权
+    return API.POST(`/risk/manage/${base}/permission/role/authorize`, params);
+  },
+  getRoleMenuAuthView: params => {//角色授权审批查看
+    return API.GET(`/risk/manage/${base}/permission/role/menu/authorize/view`, params);
+  },
+  getRoleMenuView: params => {//角色授权查看
+    return API.GET(`/risk/manage/${base}/permission/role/menu/view`, params);
   },
 
   /*用户*/
