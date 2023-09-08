@@ -18,13 +18,15 @@
                          disabled></a-input>
               </a-form-item>
             </a-form>
-            <component :is="elementComponent[currentElementId].renderComponent.component"
-                       :elementDetail="elementComponent[currentElementId].task"
-                       :showType="props.showType"
-                       :globalVariables="props.workflowDetail.variables"
-                       ref="elementComponentRefs"
-                       @refresh-config="elementValue => refreshConfig(elementValue)"
-                       @refresh-task="item => refreshTask(item)"/>
+            <keep-alive>
+              <component :key="currentElementId" :is="elementComponent[currentElementId]?.renderComponent?.component"
+                         :elementDetail="elementComponent[currentElementId]?.task"
+                         :showType="props.showType"
+                         :globalVariables="workflowDetail.variables"
+                         ref="elementComponentRefs"
+                         @refresh-config="elementValue => refreshConfig(elementValue)"
+                         @refresh-task="item => refreshTask(item)"/>
+            </keep-alive>
           </a-card>
         </a-tab-pane>
         <a-tab-pane tab="消息设置" key="2" v-if="isShowMessage">
@@ -39,7 +41,7 @@
       <left-outlined/>
     </div>
   </div>
-  <exclusive-gateway-condition ref="exclusiveGatewayConditionRef"
+  <exclusive-gateway-condition ref="exclusiveGatewayConditionRef" :globalVariables="workflowDetail.variables"
                                @refresh-condition="item => refreshCondition(item)"/>
 </template>
 
@@ -56,7 +58,7 @@ import {
   getEventType,
   isSubprocess,
   isSequenceFlowLabel,
-  setNameValue
+  setNameValue, isExclusiveGateway
 } from '@/utils/bpmnUtil';
 import RewritePanelMessage from "@/views/additionalModules/panel/rewritePanelMessage.vue";
 import StartEvent from "@/views/additionalModules/panel/element/startEvent.vue";
@@ -68,7 +70,7 @@ import UserAPI from "@/api/user";
 import Subprocess from "@/views/additionalModules/panel/element/subprocess.vue";
 import ExclusiveGatewayCondition from "@/components/workflow/exclusiveGatewayCondition.vue";
 
-let props = defineProps({workflowDetail: {type: Object, default: {}}, showType: {type: String, default: 'apply'}});
+let props = defineProps({showType: {type: String, default: 'apply'}});
 let store = useStore();
 let translate = null;
 let sidebarFold = ref(false);
@@ -92,13 +94,15 @@ let isShowMessage = ref(true);
 let isPanelMessage = ref(true);
 let roleOption = ref([]);
 let exclusiveGatewayConditionRef = ref();
+let workflowDetail = ref({});
 
 onMounted(() => {
   getRoles();
 });
 
 function getRoles() {
-  UserAPI.getAllRoleList().then(res => {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  UserAPI.getAllRoleList({companyNo: userInfo.companyNo, roleName: '', roleStatus: ''}).then(res => {
     if (res.code === '000000') {
       roleOption.value = res.data || [];
     } else {
@@ -108,8 +112,9 @@ function getRoles() {
   });
 }
 
-function init(modeler) {
+function init(modeler, detail) {
   translate = modeler.get('translate');
+  workflowDetail.value = detail;
   addListener(modeler);
 }
 
@@ -120,15 +125,17 @@ function addListener(modeler) {
   });
 
   // 监听选择事件，修改当前激活的元素以及表单
-  modeler.on('selection.changed', ({newSelection}) => {
-    setCurrentElement(newSelection[0] || null);
-  });
+  // modeler.on('selection.changed', (e) => {
+  //   let newSelection = e.newSelection
+  //   setCurrentElement(newSelection[0] || null);
+  // });
 
   modeler.on('element.changed', ({element}) => {
     let businessObject = getBusinessObject(element);
     if (elementComponent[businessObject.id] && businessObject.name) {
       let task = elementComponent[businessObject.id].task;
       task.taskNameZn = businessObject.name;
+      panelForm.value.taskNameZn = businessObject.name;
       if (isSequenceFlowLabel(element)) {
         task.config = {...task.config, sequenceFlow: {flowName: businessObject.name}};
       }
@@ -145,7 +152,7 @@ function addListener(modeler) {
         task: {},
         renderComponent: {}
       };
-      let tasks = props.workflowDetail.tasks || [];
+      let tasks = workflowDetail.value.tasks || [];
       tasks.find(item => {
         if (item?.taskDefKey === element.id) {
           elementComponent[element.id].task = item;
@@ -166,7 +173,7 @@ function addListener(modeler) {
         element: element,
         task: {}
       };
-      let tasks = props.workflowDetail.tasks || [];
+      let tasks = workflowDetail.value.tasks || [];
       tasks.find(item => {
         if (item?.taskDefKey === element.id) {
           elementComponent[element.id].task = item;
@@ -181,17 +188,17 @@ function addListener(modeler) {
     }
   });
 
-  modeler.on('element.dblclick', ({element, originalEvent}) => {
+  // 监听选择事件，修改当前激活的元素以及表单
+  modeler.on('element.click', ({element}) => {
+    setCurrentElement(element);
+  });
+
+  modeler.on('element.dblclick', ({element}) => {
     if (props.showType === 'detail') {
       return;
     }
-    let businessObject = getBusinessObject(element);
-    if (businessObject.sourceRef) {
-      let sourceRefType = businessObject.sourceRef.$type;
-      if (sourceRefType === 'bpmn:ExclusiveGateway') {
-        originalEvent.preventDefault();
-        exclusiveGatewayConditionRef && exclusiveGatewayConditionRef.value.openModal(elementComponent[element.id].task);
-      }
+    if (isExclusiveGateway(element)) {
+      exclusiveGatewayConditionRef && exclusiveGatewayConditionRef.value.openModal(elementComponent[element.id].task);
     }
   });
 }
@@ -208,13 +215,16 @@ function reset() {
 // 设置选中元素，更新 store
 const setCurrentElement = debounce((activatedElement) => {
   tabsActiveKey.value = '1';
-  if (!activatedElement) {
+  if (!activatedElement || getEventType(activatedElement, 'bpmn:Process')) {
     reset();
     sidebarFold.value = true;
     store.dispatch('bpmnModeler/setElement', undefined);
     return;
   }
 
+  if (activatedElement.type === 'label') {
+    return;
+  }
   sidebarFold.value = false;
   store.dispatch('bpmnModeler/setElement', markRaw(activatedElement));
   currentElementId.value = activatedElement.id;
@@ -322,7 +332,6 @@ function refreshMessage(messageTriggers) {
 }
 
 function refreshTask(item) {
-  debugger
   let task = elementComponent[currentElementId.value].task;
   task.assignRules = item.assignRules;
   task.customForm = Object.keys(item.customForm).length > 0 ? item.customForm : null;
@@ -335,12 +344,13 @@ function refreshConfig(panelForm) {
 }
 
 function refreshCondition(sequenceFlow) {
-  let task = elementComponent[currentElementId.value].task;
-  task.config.sequenceFlow = {...task.config.sequenceFlow, ...sequenceFlow};
+  let task = elementComponent[currentElementId.value]?.task;
+  if (task) {
+    task.config = {...task.config, sequenceFlow: {...task?.config?.sequenceFlow, ...sequenceFlow}};
+  }
 }
 
 function getPanelInfo() {
-  debugger
   if (Object.keys(elementComponent).length <= 0) {
     message.info('请添加至少一个流程节点');
     return;

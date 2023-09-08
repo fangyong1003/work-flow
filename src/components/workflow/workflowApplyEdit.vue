@@ -44,28 +44,30 @@
         <a-col :span="24" style="margin-bottom: 20px">
           <a-table bordered :data-source="dataSource" :columns="columns"
                    :scroll="{x: 'max-content'}" :pagination="false"
-                   v-if="dataSource.length > 0" class="ant-table-detail">
+                   :row-key="record => record.code"
+                   v-if="dataSource?.length > 0" class="ant-table-detail">
             <template #bodyCell="{ record, column, index }">
-              <template v-if="column.dataIndex === 'name'">
-                <a-input size="small" v-model:value="record.name" placeholder="请输入" :key="column.dataIndex+index"/>
-              </template>
-              <template v-if="column.dataIndex === 'code'">
-                <a-input size="small" v-model:value="record.code" placeholder="请输入" :key="column.dataIndex+index"/>
+              <template v-if="column.dataIndex === 'source'">
+                <span>{{ record.source ? (record.source === 'biz' ? '业务数据' : '人工审批填写') : '' }}</span>
               </template>
               <template v-if="column.dataIndex === 'type'">
-                <a-select v-model:value="record.type" placeholder="请选择" allow-clear size="small"
-                          :key="column.dataIndex+index" disabled>
-                  <a-select-option value="text">字符串</a-select-option>
-                </a-select>
+                <span>{{ formatTypes(record.type) }}</span>
+              </template>
+              <template v-if="column.dataIndex === 'mandatory'">
+                <span>{{ record.source === 'user' ? (record.mandatory ? '必填' : '非必填') : '' }}</span>
+              </template>
+              <template v-if="column.dataIndex === 'allowValues'">
+                <span>{{ record.allowValues?.join(',') }}</span>
               </template>
               <template v-else-if="column.dataIndex === 'operation'">
-                <a @click="deleteTableCell(index)">删除</a>
+                <a @click="deleteVariables(index)">删除</a>
               </template>
             </template>
           </a-table>
         </a-col>
       </a-row>
     </a-card>
+    <variables-add ref="variablesRef" @refresh-message="item => refreshMessage(item)"/>
   </a-modal>
 </template>
 
@@ -73,6 +75,7 @@
 import {nextTick, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import API from '@/api/workflow';
+import VariablesAdd from "@/components/workflow/variablesAdd.vue";
 
 let props = defineProps({roleOption: {type: Array, default: []}});
 let emit = defineEmits(['getList']);
@@ -96,22 +99,34 @@ let editForm = ref({
 });
 let columns = [
   {
+    title: '变量来源',
+    dataIndex: 'source',
+    key: 'source'
+  },
+  {
     title: '变量名称',
     dataIndex: 'name',
-    key: 'name',
-    width: 218
+    key: 'name'
   },
   {
     title: '变量编码',
     dataIndex: 'code',
-    key: 'code',
-    width: 218
+    key: 'code'
   },
   {
     title: '变量类型',
     dataIndex: 'type',
-    key: 'type',
-    width: 218
+    key: 'type'
+  },
+  {
+    title: '是否必填',
+    dataIndex: 'mandatory',
+    key: 'mandatory'
+  },
+  {
+    title: '变量选项',
+    dataIndex: 'allowValues',
+    key: 'allowValues'
   },
   {
     title: '操作',
@@ -119,10 +134,11 @@ let columns = [
     key: 'operation',
     fixed: 'right',
     align: 'center',
-    width: 218
+    width: 100
   }
 ];
 let dataSource = ref([]);
+let variablesRef = ref();
 
 function openModal(type, detail) {
   modalType.value = type;
@@ -180,11 +196,48 @@ function limitChange(event) {
 }
 
 function addVariable() {
-  dataSource.value.push({name: '', code: '', type: 'text'});
+  variablesRef.value.openModal();
 }
 
-function deleteTableCell(index) {
+function deleteVariables(index) {
   dataSource.value.splice(index, 1);
+}
+
+function refreshMessage(item) {
+  let variable = {
+    source: item.source,
+    name: item.name,
+    code: item.code,
+    mandatory: item.mandatory,
+    type: item.type,
+    visible: item.visible,
+    allowValues: []
+  };
+  if (item.type === 'dropbox' || item.type === 'checkbox') {
+    item.allowValues.forEach(item => {
+      variable.allowValues.push(item.allowValue);
+    });
+  }
+  dataSource.value.push(variable);
+}
+
+function formatTypes(type) {
+  switch (type) {
+    case 'text':
+      return '文本';
+    case 'num':
+      return '数值';
+    case 'file':
+      return '附件';
+    case 'dropbox':
+      return '下拉框';
+    case 'checkbox':
+      return '多选框';
+    case 'employee':
+      return '选择员工';
+    default:
+      return type;
+  }
 }
 
 defineExpose({

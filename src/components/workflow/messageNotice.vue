@@ -19,7 +19,7 @@
           <a-col :span="12" class="rightCol" v-if="messageType === 'timeout'">
             <a-form-item name="triggerValue" label="超时时间">
               <a-input-number v-model:value="editForm.triggerValue"
-                              :min="0" :max="999" :precision="1"
+                              :min="0" :max="999" :precision="1" :step="0.5"
                               addon-after="小时"/>
             </a-form-item>
           </a-col>
@@ -55,7 +55,8 @@
           <a-col :span="24" v-if="editForm.noticerTypes.join(',').includes('oper')">
             <a-form-item name="operators" label="指定人员">
               <a-select v-model:value="editForm.operators" placeholder="请输入" show-search mode="multiple"
-                        :filter-option="filterOption">
+                        :filter-option="filterOption"
+                        @change="(value, option) => selectChange(value, option, 'operators')">
                 <a-select-option v-for="item in operatorOption" :value="item.operatorNo" :label="item.name"
                                  :key="item.operatorNo" :mobile="item.mobile">
                   <span :title="item.mobile ? (item.name + '(' + item.mobile + ')') : item.name">
@@ -69,7 +70,8 @@
             <a-form-item name="groups" label="指定角色">
               <a-select v-model:value="editForm.groups" placeholder="请选择"
                         show-search mode="multiple"
-                        :filter-option="filterOption">
+                        :filter-option="filterOption"
+                        @change="(value, option) => selectChange(value, option, 'groups')">
                 <a-select-option v-for="item in roleOption" :value="item.roleNo" :label="item.name"
                                  :key="item.roleNo" :operatorName="item.operatorName">
                   <span :title="item.operatorName ? (item.name + '(' + item.operatorName + ')') : item.name">
@@ -120,11 +122,15 @@ let editForm = ref({
   noticerTypes: [],
   channels: [],
   operators: [],
+  operatorNames: [],
   groups: [],
+  groupNames: [],
   messageTemplate: '',
   triggerTimes: '',
   enable: false
 });
+let operatorNames = ref([]);
+let groupNames = ref([]);
 let channelsOptions = ['企业微信', '短信'];
 let roleOption = ref([]);
 let operatorOption = ref([]);
@@ -146,7 +152,9 @@ function openModal(type, detail) {
         noticerTypes: detail.noticerTypes,
         channels: detail.channels,
         operators: detail.operators || [],
+        operatorNames: detail.operatorNames || [],
         groups: detail.groups || [],
+        groupNames: detail.groupNames || [],
         messageTemplate: detail.messageTemplate,
         triggerTimes: detail.triggerTimes || '',
         enable: detail.enable || false
@@ -161,6 +169,8 @@ function openModal(type, detail) {
 function closeModal() {
   editFormRef.value.resetFields();
   editForm.value.triggerType = '';
+  editForm.value.operatorNames = [];
+  editForm.value.groupNames = [];
   editForm.value.enable = false;
   confirmLoading.value = false;
   visible.value = false;
@@ -168,6 +178,18 @@ function closeModal() {
 
 function submit() {
   let params = Object.assign({}, editForm.value);
+  if (operatorNames.value.length > 0) {
+    params.operatorNames = [];
+    operatorNames.value.forEach(item => {
+      params.operatorNames.push(item.label);
+    });
+  }
+  if (groupNames.value.length > 0) {
+    params.groupNames = [];
+    groupNames.value.forEach(item => {
+      params.groupNames.push(item.label);
+    });
+  }
   editFormRef.value.validate().then(() => {
     closeModal();
     emit('refreshMessage', params);
@@ -177,7 +199,8 @@ function submit() {
 }
 
 function getRoles() {
-  UserAPI.getAllRoleList().then(res => {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  UserAPI.getAllRoleList({companyNo: userInfo.companyNo, roleName: '', roleStatus: ''}).then(res => {
     if (res.code === '000000') {
       roleOption.value = res.data || [];
     } else {
@@ -187,7 +210,8 @@ function getRoles() {
 }
 
 function getOperators() {
-  UserAPI.getAllOperatorList({name: ''}).then(res => {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  UserAPI.getAllOperatorList({companyNo: userInfo.companyNo, name: ''}).then(res => {
     if (res.code === '000000') {
       operatorOption.value = res.data || [];
     } else {
@@ -202,6 +226,14 @@ function noticerTypesChange(value) {
   }
   if (value.join(',').indexOf('group') === -1) {
     editForm.value.groups = [];
+  }
+}
+
+function selectChange(value, option, fieldName) {
+  if (fieldName === 'operators') {
+    operatorNames.value = option;
+  } else if (fieldName === 'groups') {
+    groupNames.value = option;
   }
 }
 

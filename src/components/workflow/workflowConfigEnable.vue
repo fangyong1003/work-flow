@@ -28,7 +28,9 @@ import {message} from 'ant-design-vue';
 import API from '@/api/workflow';
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 import {formatRichTextBr} from "@/utils";
+import {useStore} from "vuex";
 
+let store = useStore();
 let emit = defineEmits(['getList']);
 let visible = ref(false);
 let record = ref({});
@@ -40,6 +42,8 @@ let editForm = ref({
 });
 let quillEditorRef = ref();
 let operationType = ref('');
+let eventBus = null;
+let lintModule = null;
 
 function openModal(type, detail) {
   record.value = detail;
@@ -47,6 +51,9 @@ function openModal(type, detail) {
   nextTick(() => {
     editForm.value.processName = detail.processName;
   });
+  let modeler = store.state.bpmnModeler.modeler
+  eventBus = modeler?.get('eventBus');
+  lintModule = modeler?.get('linting');
   visible.value = true;
 }
 
@@ -65,23 +72,51 @@ function submit() {
   }
   editForm.value.remark = formatRichTextBr(editForm.value.remark);
   editFormRef.value.validate().then(() => {
-    let params = {
-      workflowId: record.value.id,
-      processKey: record.value.processKey,
-      type: operationType.value,
-      remark: editForm.value.remark
-    };
-    confirmLoading.value = true;
-    API.workflowDefinitionSubmit(params).then((res) => {
-      confirmLoading.value = false;
-      if (res.code === '000000') {
-        closeModal();
-        emit('getList', true);
-        message.success(res.msg);
+    if(operationType.value === 'online') {
+      processValidator().then(res => {
+        if(res) {
+          handleSubmit()
+        }
+      })
+    } else {
+      handleSubmit()
+    }
+  });
+}
+
+function handleSubmit() {
+  let params = {
+    workflowId: record.value.id,
+    processKey: record.value.processKey,
+    type: operationType.value,
+    remark: editForm.value.remark
+  };
+  confirmLoading.value = true;
+  API.workflowDefinitionSubmit(params).then((res) => {
+    confirmLoading.value = false;
+    if (res.code === '000000') {
+      closeModal();
+      emit('getList', true);
+      message.success(res.msg);
+    } else {
+      message.error(res.msg);
+    }
+  });
+}
+
+function processValidator() {
+  lintModule.update();
+  return new Promise((resolve) => {
+    eventBus.once('linting.completed', function (event) {
+      const issues = event.issues;
+      console.log(issues);
+      if (Object.keys(issues).length > 0) {
+        message.error('工作流配置有误，请检查');
+        resolve(false)
       } else {
-        message.error(res.msg);
+        resolve(true)
       }
-    });
+    })
   });
 }
 
@@ -90,6 +125,8 @@ defineExpose({
 });
 </script>
 
-<style scoped>
-
+<style scoped lang="less">
+.ant-card {
+  z-index: 1;
+}
 </style>

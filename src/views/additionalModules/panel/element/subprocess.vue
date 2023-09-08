@@ -26,11 +26,8 @@ watch(() => panelForm.value, (val) => {
 });
 
 function init() {
-  if (Object.keys(props.elementDetail).length > 0) {
-    let requestPath = getWorkflowValue(props.elementDetail, 'requestPath', 'config');
-    if (requestPath !== undefined) {
-      panelForm.value.requestPath = requestPath;
-    }
+  if (Object.keys(props.elementDetail).length > 0 && props.elementDetail.config) {
+    panelForm.value.requestPath = getWorkflowValue(props.elementDetail, 'requestPath', 'config') ?? '嵌入式子流程';
   }
 }
 

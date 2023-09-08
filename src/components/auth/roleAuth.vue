@@ -56,6 +56,7 @@ import API from '@/api/user';
 import RoleAuthTab from "@/components/auth/roleAuthTab.vue";
 import ApplyInfo from "@/components/common/applyInfo.vue";
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
+import {formatRichTextBr} from "@/utils";
 
 let emit = defineEmits(['getList']);
 let visible = ref(false);
@@ -133,11 +134,15 @@ function submit() {
     let approvalRemark = editForm.value.approvalRemark.replace(reg, '');
     if (approvalRemark.length <= 0) {
       editForm.value.approvalRemark = approvalRemark;
+    } else {
+      editForm.value.approvalRemark = formatRichTextBr(editForm.value.approvalRemark);
     }
   } else {
     let applyRemark = editForm.value.applyRemark.replace(reg, '');
     if (applyRemark.length <= 0) {
       editForm.value.applyRemark = applyRemark;
+    } else {
+      editForm.value.applyRemark = formatRichTextBr(editForm.value.applyRemark);
     }
   }
   editFormRef.value.validate().then(async () => {

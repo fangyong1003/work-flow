@@ -29,12 +29,28 @@
               <template v-if="column.dataIndex === 'variableCode'">
                 <a-select v-model:value="record.variableCode" placeholder="请选择" allow-clear size="small"
                           :field-names="{ label: 'name', value: 'code' }"
-                          :options="variables"
-                          :key="column.dataIndex+index"></a-select>
+                          :options="props.globalVariables"
+                          :key="column.dataIndex+index"
+                          @change="(value, option) => variableCodeChange(value, option, index, firstIndex)"></a-select>
               </template>
               <template v-if="column.dataIndex === 'logic'">
                 <a-select v-model:value="record.logic" placeholder="请选择" allow-clear size="small"
-                          :key="column.dataIndex+index" :options="logicOptions"></a-select>
+                          :key="column.dataIndex+index">
+                  <template v-if="record.variableType === 'num'">
+                    <a-select-option value="gt">&gt</a-select-option>
+                    <a-select-option value="lt">&lt</a-select-option>
+                    <a-select-option value="eq">=</a-select-option>
+                    <a-select-option value="ne">!=</a-select-option>
+                    <a-select-option value="gte">&gt=</a-select-option>
+                    <a-select-option value="lte">&lt=</a-select-option>
+                  </template>
+                  <template v-else>
+                    <a-select-option value="c">包含</a-select-option>
+                    <a-select-option value="nc">不包含</a-select-option>
+                    <a-select-option value="eq">等于</a-select-option>
+                    <a-select-option value="ne">不等于</a-select-option>
+                  </template>
+                </a-select>
               </template>
               <template v-if="column.dataIndex === 'checkValue'">
                 <a-input size="small" v-model:value="record.checkValue" placeholder="请输入"
@@ -42,7 +58,7 @@
               </template>
               <template v-else-if="column.dataIndex === 'operation'">
                 <a @click="addSubCondition(condition)">添加</a>
-                <a @click="deleteCondition(condition, index, firstIndex)">删除{{index}}</a>
+                <a @click="deleteCondition(condition, index, firstIndex)">删除</a>
               </template>
             </template>
           </a-table>
@@ -55,6 +71,7 @@
 <script setup>
 import {nextTick, reactive, ref} from "vue";
 
+let props = defineProps({globalVariables: {type: Array, default: []}});
 let emit = defineEmits(['refreshCondition']);
 let visible = ref(false);
 let confirmLoading = ref(false);
@@ -65,7 +82,7 @@ let rules = reactive({
 });
 let editForm = ref({
   flowName: '',
-  defaultFlow: ''
+  defaultFlow: true
 });
 let columns = [
   {
@@ -95,31 +112,17 @@ let columns = [
   }
 ];
 let conditions = ref([]);
-let logicOptions = [
-  {value: 'gt', label: '>'},
-  {value: 'gte', label: '>='},
-  {value: 'eq', label: '='},
-  {value: 'lte', label: '<='},
-  {value: 'lt', label: '<'},
-  {value: 'ne', label: '!='},
-  {value: 'c', label: '包含'},
-  {value: 'nc', label: '不包含'}
-  // {value: 'seq', label: '等于'},
-  // {value: 'sne', label: '不等于'}
-];
-let variables = ref([]);
 
 function openModal(elementDetail) {
   visible.value = true;
   if (elementDetail && Object.keys(elementDetail).length > 0) {
-    variables.value = elementDetail.variables || [];
     let sequenceFlow = elementDetail.config?.sequenceFlow || {};
     nextTick(() => {
       editForm.value = {
-        flowName: sequenceFlow.flowName,
-        defaultFlow: sequenceFlow.defaultFlow
+        flowName: sequenceFlow.flowName ?? '',
+        defaultFlow: sequenceFlow.defaultFlow ?? true
       };
-      conditions.value = sequenceFlow.conditions || [];
+      conditions.value = sequenceFlow.conditions ?? [];
     });
   }
 }
@@ -133,7 +136,7 @@ function closeModal() {
 
 function submit() {
   let params = Object.assign({}, editForm.value);
-  params.conditions = conditions;
+  params.conditions = conditions.value;
   editFormRef.value.validate().then(() => {
     emit('refreshCondition', params);
     closeModal();
@@ -143,18 +146,22 @@ function submit() {
 }
 
 function addCondition() {
-  conditions.value.push([{variableCode: '', logic: '', checkValue: ''}]);
+  conditions.value.push([{variableCode: '', variableType: '', logic: '', checkValue: ''}]);
 }
 
 function addSubCondition(condition) {
-  condition.push({variableCode: '', logic: '', checkValue: ''});
+  condition.push({variableCode: '', variableType: '', logic: '', checkValue: ''});
 }
 
 function deleteCondition(condition, subIndex, index) {
   condition.splice(subIndex, 1);
-  if(condition.length <= 0) {
-    conditions.value.splice(index, 1)
+  if (condition.length <= 0) {
+    conditions.value.splice(index, 1);
   }
+}
+
+function variableCodeChange(value, option, subIndex, index) {
+  conditions.value[index][subIndex].variableType = option.type;
 }
 
 defineExpose({

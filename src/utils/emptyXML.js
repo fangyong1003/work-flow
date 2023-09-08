@@ -8,7 +8,7 @@ export default (key, name) => {
   xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
   targetNamespace="http://bpmn.io/schema/bpmn"
   id="Definitions_${key}">
-  <bpmn:process id="${key}" name="${name}" isExecutable="true"></bpmn:process>
+  <bpmn:process id="${key}" name="${name}" isExecutable="false"></bpmn:process>
   <bpmndi:BPMNDiagram id="BPMNDiagram_1">
     <bpmndi:BPMNPlane id="BPMNPlane_1" bpmnElement="${key}"></bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

@@ -128,7 +128,8 @@ function submit() {
 }
 
 function getRoles() {
-  API.getAllRoleList().then(res => {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  API.getAllRoleList({companyNo: userInfo.companyNo, roleName: '', roleStatus: ''}).then(res => {
     if (res.code === '000000') {
       options.roleOptions = res.data.list || [];
     } else {

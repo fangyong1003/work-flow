@@ -19,7 +19,7 @@
                             v-if="props.showType !== 'detail'"/>
           </a-col>
         </a-row>
-        <template v-if="item.assignType === 'group' || item.assignType === 'assignee'">
+        <template v-else-if="item.assignType === 'group' || item.assignType === 'assignee'">
           <a-row v-for="(assignValue, assignValueIndex) in item.assignValues"
                  :class="['variable-trigger',{'trigger-padding': index > 0}]">
             <a-col :span="22">
@@ -80,19 +80,16 @@
     <div class="operation-form-div" style="margin-top: 32px;">
       <div :class="['message-title',{'btn-trigger': Object.keys(task.customForm).length > 0}]">
         <span class="message-label">定制页面:</span>
-        <plus-circle-outlined @click="openModal('customForm')" v-if="props.showType !== 'detail'"/>
+        <plus-circle-outlined @click="openModal('customForm')"
+                              v-if="props.showType !== 'detail' && Object.keys(task.customForm).length === 0"/>
       </div>
-      <template v-for="(item, index) in task.customForm" :key="index">
-        <div class="trigger">
-          <div>
-            <span class="trigger-value">{{ item.type }}</span>
-          </div>
-          <div class="trigger-icon" v-if="props.showType !== 'detail'">
-            <edit-outlined style="padding-right: 13px" @click="() => openModal('customForm', item, index)"/>
-            <delete-outlined style="padding-right: 13px" @click="deleteVariables('customForm', {index})"/>
-          </div>
+      <div class="variable-trigger" v-if="Object.keys(task.customForm).length > 0">
+        <span class="trigger-value">{{ task.customForm.name }}</span>
+        <div class="trigger-icon" v-if="props.showType !== 'detail'">
+          <edit-outlined style="padding-right: 13px" @click="() => openModal('customForm', task.customForm)"/>
+          <delete-outlined style="padding-right: 13px" @click="deleteVariables('customForm', {})"/>
         </div>
-      </template>
+      </div>
     </div>
     <div class="operation-form-div" style="margin: 32px 0;">
       <div :class="['message-title',{'btn-trigger': task.variables.length > 0}]">
@@ -100,7 +97,7 @@
         <plus-circle-outlined @click="openModal('variables')" v-if="props.showType !== 'detail'"/>
       </div>
       <template v-for="(item, index) in task.variables" :key="index">
-        <div class="trigger">
+        <div class="trigger" style="padding-bottom: 8px;">
           <div>
             <span class="trigger-value">{{ item.name }}</span>
           </div>
@@ -110,16 +107,16 @@
           <div class="trigger-padding">
             <span class="trigger-value">{{ formatTypes(item.type) }}</span>
           </div>
-          <div class="trigger-padding trigger-tip" v-if="item.options.length > 0">
-            <a-tooltip class="trigger-value" :title="item.options">
-              {{ item.options }}
+          <div class="trigger-padding trigger-tip" v-if="item.allowValues.length > 0">
+            <a-tooltip class="trigger-value" :title="item.allowValues">
+              {{ item.allowValues.join(',') }}
             </a-tooltip>
           </div>
-          <div class="trigger-icon" v-if="props.showType !== 'detail'">
-            <edit-outlined style="padding-right: 13px" @click="() => openModal('variables', item, index)"/>
-            <delete-outlined style="padding-right: 13px" @click="deleteVariables('variables', {index})"/>
-            <a-switch v-model:checked="item.enable"/>
-          </div>
+<!--          <div class="trigger-icon" v-if="props.showType !== 'detail'">-->
+<!--            <edit-outlined style="padding-right: 13px" @click="() => openModal('variables', item, index)"/>-->
+<!--            <delete-outlined style="padding-right: 13px" @click="deleteVariables('variables', {index})"/>-->
+<!--            <a-switch v-model:checked="item.visible"/>-->
+<!--          </div>-->
         </div>
       </template>
     </div>
@@ -144,9 +141,11 @@
                 :disabled="props.showType === 'detail'"/>
     </a-form-item>
   </a-form>
-  <approver-add ref="approverAddRef" @refresh-message="item => refreshMessage(item)" :variables="approverVariables"/>
+  <approver-add ref="approverAddRef" @refresh-message="item => refreshMessage(item)"
+                :globalVariables="props.globalVariables"/>
   <custom-form-add ref="customFormRef" @refresh-message="item => refreshMessage(item)"/>
-  <variables-add ref="variablesRef" @refresh-message="item => refreshMessage(item)"/>
+  <variables-choose ref="variablesRef" @refresh-message="item => refreshMessage(item)" :formatTypes="formatTypes"
+                    :globalVariables="props.globalVariables"/>
 </template>
 
 <script setup>
@@ -155,7 +154,7 @@ import {reactive, ref, watch} from "vue";
 import {useStore} from "vuex";
 import ApproverAdd from '@/components/workflow/approverAdd.vue';
 import CustomFormAdd from "@/components/workflow/customFormAdd.vue";
-import VariablesAdd from "@/components/workflow/variablesAdd.vue";
+import VariablesChoose from "@/components/workflow/variablesChoose.vue";
 
 let props = defineProps({
   elementDetail: {type: Object, default: {}},
@@ -193,7 +192,6 @@ let taskTypeOptions = ref([
 let modalType = ref('');
 let currentEditIndex = ref(undefined);
 let approverAddRef = ref();
-let approverVariables = ref([]);
 let customFormRef = ref();
 let variablesRef = ref();
 let roleOption = ref([]);
@@ -211,27 +209,27 @@ function init(options) {
     task.customForm = props.elementDetail.customForm || {};
     task.variables = props.elementDetail.variables || [];
     let {
-      taskType = 'exclusive',
-      enablePass = true,
-      enableReturn = true,
-      enableReject = false,
-      applierAuto = false,
-      lastApproverAuto = false,
-      approverAuto = false,
-      desensitizeResult = false,
-      desensitizeApprover = false,
-      sensitiveGroups = []
-    } = props.elementDetail.config || {};
-    panelForm.value.taskType = taskType || 'exclusive';
-    panelForm.value.enablePass = enablePass === null ? true : enablePass;
-    panelForm.value.enableReturn = enableReturn === null ? true : enableReturn;
-    panelForm.value.enableReject = enableReject === null ? false : enableReject;
-    panelForm.value.applierAuto = applierAuto === null ? false : applierAuto;
-    panelForm.value.lastApproverAuto = lastApproverAuto === null ? false : lastApproverAuto;
-    panelForm.value.approverAuto = approverAuto === null ? false : approverAuto;
-    panelForm.value.desensitizeResult = desensitizeResult === null ? false : desensitizeResult;
-    panelForm.value.desensitizeApprover = desensitizeApprover === null ? false : desensitizeApprover;
-    panelForm.value.sensitiveGroups = sensitiveGroups === null ? [] : sensitiveGroups;
+      taskType,
+      enablePass,
+      enableReturn,
+      enableReject,
+      applierAuto,
+      lastApproverAuto,
+      approverAuto,
+      desensitizeResult,
+      desensitizeApprover,
+      sensitiveGroups
+    } = props.elementDetail?.config || {};
+    panelForm.value.taskType = taskType ?? 'exclusive';
+    panelForm.value.enablePass = enablePass ?? true;
+    panelForm.value.enableReturn = enableReturn ?? true;
+    panelForm.value.enableReject = enableReject ?? false;
+    panelForm.value.applierAuto = applierAuto ?? false;
+    panelForm.value.lastApproverAuto = lastApproverAuto ?? false;
+    panelForm.value.approverAuto = approverAuto ?? false;
+    panelForm.value.desensitizeResult = desensitizeResult ?? false;
+    panelForm.value.desensitizeApprover = desensitizeApprover ?? false;
+    panelForm.value.sensitiveGroups = sensitiveGroups ?? [];
   }
 }
 
@@ -239,17 +237,15 @@ function openModal(type, detail, index) {
   modalType.value = type;
   currentEditIndex.value = index;
   if (type === 'approval') {
-    approverVariables.value = [...props.globalVariables, ...task.variables];
     approverAddRef.value.openModal(detail);
   } else if (type === 'customForm') {
     customFormRef.value.openModal(detail);
   } else if (type === 'variables') {
-    variablesRef.value.openModal(detail);
+    variablesRef.value.openModal(task.variables);
   }
 }
 
 function deleteVariables(type, {subIndex, index}, params = {}) {
-  debugger
   if (type === 'approval') {
     if (params.assignType === 'group' || params.assignType === 'assignee') {
       params.assignValues.splice(subIndex, 1);
@@ -266,9 +262,7 @@ function deleteVariables(type, {subIndex, index}, params = {}) {
   }
 }
 
-
 function refreshMessage(item) {
-  debugger
   if (modalType.value === 'approval') {
     let params = {assignType: item.assignType, assignValues: []};
     if (item.assignType === 'variable') {
@@ -290,30 +284,23 @@ function refreshMessage(item) {
     }
     task.assignRules = [params];
   } else if (modalType.value === 'customForm') {
-    task.customForm = {type: item.type, code: item.code};
+    task.customForm = {type: item.type, code: item.code, name: item.name, description: item.description};
   } else if (modalType.value === 'variables') {
-    let variable = {
-      code: item.code,
-      name: item.name,
-      mandatory: item.mandatory,
-      type: item.type,
-      options: item.options
-    };
-    if (typeof currentEditIndex.value === 'number') {
-      task.variables.splice(currentEditIndex.value, 1, variable);
-    } else {
-      task.variables.push(variable);
-    }
+    task.variables = item;
   }
   emit('refreshTask', task);
 }
 
 function formatAssignType(assignType) {
   switch (assignType) {
+    case 'group':
+      return '指定角色';
+    case 'assignee':
+      return '指定人员';
     case 'applicant':
       return '申请人';
     case 'bizOwner':
-      return '业务经理';
+      return '业务经理(动态获取主/协办)';
     case 'firstLevelDirector':
       return '部门负责人(第1级)';
     case 'secondLevelDirector':
@@ -324,6 +311,8 @@ function formatAssignType(assignType) {
       return '第四级部门负责人';
     case 'divisionDirector':
       return '分管领导';
+    case 'variable':
+      return '变量字段';
     default:
       return assignType;
   }
@@ -333,6 +322,8 @@ function formatTypes(type) {
   switch (type) {
     case 'text':
       return '文本';
+    case 'num':
+      return '数值';
     case 'file':
       return '附件';
     case 'dropbox':

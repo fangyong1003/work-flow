@@ -2,7 +2,7 @@
 <template>
   <div class="ant-modal-mask" v-if="props.showType === 'history'"></div>
   <a-tabs v-model:activeKey="tabsActiveKey"
-          :class="[{'detail-version': props.showType !== 'approval'}]"
+          :class="[{'detail-version': props.showType !== 'approval'},{'approval-version': props.showType === 'approval'}]"
           :type="props.showType !== 'approval' ? 'card' : 'line'">
     <template #rightExtra>
       <a-row class="header">
@@ -19,7 +19,7 @@
     </template>
     <a-tab-pane key="1" tab="流程信息">
       <a-card :bordered="false">
-        <table class="tableStyle" :style="{marginBottom: props.workflowDetail.variables.length > 0 ? '16px' : 0}">
+        <table class="tableStyle" :style="{marginBottom: props.workflowDetail?.variables?.length > 0 ? '16px' : 0}">
           <tr>
             <td>审核类型</td>
             <td colspan="3">{{ props.workflowDetail.statusDescription }}</td>
@@ -45,24 +45,34 @@
           </tr>
           <tr>
             <td>有无变量</td>
-            <td colspan="3">{{ props.workflowDetail.variables.length > 0 ? '有' : '无' }}</td>
+            <td colspan="3">{{ props.workflowDetail?.variables?.length > 0 ? '有' : '无' }}</td>
           </tr>
           <tr v-if="props.showType !== 'approval'">
             <td>审批说明</td>
             <td colspan="3" v-html="props.workflowDetail.approvalRemark"></td>
           </tr>
         </table>
-        <a-table v-if="props.workflowDetail.variables.length > 0" bordered
+        <a-table v-if="props.workflowDetail?.variables?.length > 0" bordered
                  :data-source="props.workflowDetail.variables" :columns="variablesColumns"
                  :row-key="record => record.code" :pagination="false" :scroll="{x: 'max-content'}"
                  class="ant-table-detail">
           <template #bodyCell="{ record, column }">
+            <template v-if="column.dataIndex === 'source'">
+              <span>{{ record.source ? (record.source === 'biz' ? '业务数据' : '人工审批填写') : '' }}</span>
+            </template>
             <template v-if="column.dataIndex === 'type'">
               <span>{{ formatType(record.type) }}</span>
             </template>
+            <template v-if="column.dataIndex === 'mandatory'">
+              <span>{{ record.source === 'user' ? (record.mandatory ? '必填' : '非必填') : '' }}</span>
+            </template>
+            <template v-if="column.dataIndex === 'allowValues'">
+              <span>{{ record.allowValues?.join(',') }}</span>
+            </template>
           </template>
         </a-table>
-        <a-form ref="editFormRef" :model="editForm" labelWrap v-if="props.showType === 'approval'">
+        <a-form ref="editFormRef" :model="editForm" labelWrap v-if="props.showType === 'approval'"
+                style="margin-top: 16px;">
           <a-row>
             <a-col :span="24">
               <a-form-item name="approvalRemark" label="审批说明" :rules="{required: true, message: '必填项'}">
@@ -97,6 +107,12 @@ let props = defineProps({
 let tabsActiveKey = ref('1');
 let variablesColumns = [
   {
+    title: '变量来源',
+    dataIndex: 'source',
+    key: 'source',
+    align: 'center'
+  },
+  {
     title: '变量名称',
     dataIndex: 'name',
     key: 'name',
@@ -112,6 +128,18 @@ let variablesColumns = [
     title: '变量类型',
     dataIndex: 'type',
     key: 'type',
+    align: 'center'
+  },
+  {
+    title: '是否必填',
+    dataIndex: 'mandatory',
+    key: 'mandatory',
+    align: 'center'
+  },
+  {
+    title: '变量选项',
+    dataIndex: 'allowValues',
+    key: 'allowValues',
     align: 'center'
   }
 ];
@@ -130,12 +158,16 @@ function handleOperation(result) {
     approvalRemark: editForm.value.approvalRemark,
     result: result
   };
-  API.approvalWorkflowDefinition(params).then((res) => {
-    if (res.code === '000000') {
-      goBack(true);
-    } else {
-      message.error(res.msg);
-    }
+  editFormRef.value.validate().then(() => {
+    API.approvalWorkflowDefinition(params).then((res) => {
+      if (res.code === '000000') {
+        goBack(true);
+      } else {
+        message.error(res.msg);
+      }
+    });
+  }).catch(err => {
+    console.log('error', err);
   });
 }
 
@@ -218,6 +250,28 @@ defineExpose({resetTabs});
 
     .ant-card-body {
       padding: 0;
+    }
+  }
+}
+
+.approval-version {
+  height: 100%;
+
+  :deep(.ant-tabs-extra-content) {
+    position: absolute;
+    right: 0;
+    bottom: 10px;
+
+    .header {
+      .ant-btn + .ant-btn {
+        margin-left: 8px;
+      }
+    }
+  }
+
+  :deep(.ant-tabs-content-holder) {
+    .ant-tabs-content {
+      height: 100%;
     }
   }
 }

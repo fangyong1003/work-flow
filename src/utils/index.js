@@ -15,6 +15,32 @@ export function hasBtnAuth(authArr, authStr) {//判断按钮权限
   }
 }
 
+//授权审核状态
+export function formatAuthorizationStatus(status) {
+  switch (status) {
+    case '0':
+      return '未审核';
+    case '1':
+      return '待审核';
+    case '2':
+      return '已审核';
+    default:
+      return '未审核';
+  }
+}
+
+//状态
+export function formatStatus(status) {
+  switch (status) {
+    case '0':
+      return '启用';
+    case '1':
+      return '禁用';
+    default:
+      return '禁用';
+  }
+}
+
 //校验数字
 export function validatorNumber(rule, value, callback, reg) {
   reg = reg ? reg : /^\d*(\.\d*)?$/;
@@ -79,7 +105,7 @@ export function formatRichTextBr(richText) {
   let reg = /<p><br><\/p>/gim;
   let t = [];
   let arr = [];
-  while ((t = reg.exec(richText)) != null) {
+  while (t = reg.exec(richText)) {
     arr.push(t.index);
   }
   let start = 0;

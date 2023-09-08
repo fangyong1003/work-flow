@@ -288,7 +288,8 @@ function getOrganizeTreeData() {
 }
 
 function getRoles() {
-  UserAPI.getAllRoleList().then(res => {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  UserAPI.getAllRoleList({companyNo: userInfo.companyNo, roleName: '', roleStatus: ''}).then(res => {
     if (res.code === '000000') {
       options.roleOptions = res.data || [];
     } else {

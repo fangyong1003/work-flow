@@ -2,7 +2,7 @@
 <template>
   <div>
     <a-card :bordered="false" class="ant-form-card">
-      <a-form ref="queryFormRef" :model="tableInfo.queryForm" layout="inline" :label-col="{style: {width: '90px'}}"
+      <a-form ref="queryFormRef" :model="tableInfo.queryForm" layout="inline" :label-col="{style: {width: '100px'}}"
               labelWrap>
         <a-form-item name="name" label="定制页面名称">
           <a-input v-model:value.trim="tableInfo.queryForm.name" placeholder="请输入"></a-input>
@@ -124,7 +124,7 @@ function edit(type, record) {
 
 function del(record) {
   API.workflowFormUsing({id: record.id}).then((res) => {
-    if (res.code === '000000') {
+    if (res.code === '000000' && !res.data) {
       Modal.confirm({
         centered: true,
         title: '提示',
@@ -144,7 +144,7 @@ function del(record) {
         }
       });
     } else {
-      message.error(res.msg);
+      message.error('已关联的定制页面不允许删除');
     }
   });
 }

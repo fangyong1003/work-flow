@@ -17,6 +17,14 @@
               <span class="trigger-label">提醒对象：</span>
               <span class="trigger-value">{{ formatNoticerTypes(item.noticerTypes) }}</span>
             </div>
+            <div class="trigger-padding" v-if="item.noticerTypes.join(',').includes('oper')">
+              <span class="trigger-label">指定人员：</span>
+              <span class="trigger-value">{{ item.operatorNames.join(',') }}</span>
+            </div>
+            <div class="trigger-padding" v-if="item.noticerTypes.join(',').includes('group')">
+              <span class="trigger-label">指定角色：</span>
+              <span class="trigger-value">{{ item.groupNames.join(',') }}</span>
+            </div>
             <div class="trigger-padding">
               <span class="trigger-label">提醒方式：</span>
               <span class="trigger-value">{{ item.channels.join(',') }}</span>
@@ -49,6 +57,14 @@
             <div class="trigger-padding">
               <span class="trigger-label">提醒对象：</span>
               <span class="trigger-value">{{ formatNoticerTypes(item.noticerTypes) }}</span>
+            </div>
+            <div class="trigger-padding" v-if="item.noticerTypes.join(',').includes('oper')">
+              <span class="trigger-label">指定人员：</span>
+              <span class="trigger-value">{{ item.operatorNames.join(',') }}</span>
+            </div>
+            <div class="trigger-padding" v-if="item.noticerTypes.join(',').includes('group')">
+              <span class="trigger-label">指定角色：</span>
+              <span class="trigger-value">{{ item.groupNames.join(',') }}</span>
             </div>
             <div class="trigger-padding">
               <span class="trigger-label">提醒方式：</span>

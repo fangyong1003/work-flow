@@ -31,6 +31,15 @@ export function getEventDefinition(element) {
   return eventDefinitions && eventDefinitions[0];
 }
 
+export function isExclusiveGateway(element) {
+  let businessObject = getBusinessObject(element);
+  if (businessObject.sourceRef) {
+    let sourceRefType = businessObject.sourceRef.$type;
+    return sourceRefType === 'bpmn:ExclusiveGateway'
+  }
+  return false
+}
+
 /**
  * 获取工作流节点
  * @param task   工作流任务对象

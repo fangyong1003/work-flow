@@ -80,22 +80,22 @@ let expand = ref(false);
 let buttons = [
   {
     text: '编辑',
-    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:basic') && record.status !== '1' && record.status !== '2',
+    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:basic') && record.status !== 'on_pend' && record.status !== 'off_pend',
     click: (record) => edit('edit', record)
   },
   {
     text: '流程配置',
-    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:detail') && record.status !== '1' && record.status !== '2',
+    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:detail') && record.status !== 'on_pend' && record.status !== 'off_pend',
     click: (record) => openModal(record, 'config')
   },
   {
     text: '审核',
-    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:review') && (record.status === '1' || record.status === '2'),
+    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:review') && (record.status === 'on_pend' || record.status === 'off_pend'),
     click: (record) => openModal(record, 'reCheck')
   },
   {
     text: '查看',
-    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:view') && record.status !== '0',
+    visible: (record) => hasBtnAuth(route.meta.permissions, 'workflow:manage:view') && record.status !== 'draft',
     click: (record) => openModal(record, 'detail')
   }
 ];
@@ -177,7 +177,8 @@ onMounted(() => {
 });
 
 function getRoles() {
-  UserAPI.getAllRoleList().then(res => {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  UserAPI.getAllRoleList({companyNo: userInfo.companyNo, roleName: '', roleStatus: ''}).then(res => {
     if (res.code === '000000') {
       roleOption.value = res.data || [];
     } else {
@@ -260,7 +261,7 @@ function openModal(record, type) {
 function getWorkflowDefinitionModel(record) {
   return API.getWorkflowDefinitionModel({id: record.id}).then(res => {
     if (res.code === '000000') {
-      return res.data || {};
+      return res.data;
     } else {
       message.error(res.msg);
     }

@@ -5,7 +5,7 @@
            :confirmLoading="confirmLoading"
            @ok="submit" @cancel="closeModal">
     <a-card :bordered="false">
-      <a-form ref="editFormRef" :model="editForm" :rules="rules" :label-col="{style: {width: '90px'}}" labelWrap>
+      <a-form ref="editFormRef" :model="editForm" :rules="rules" :label-col="{style: {width: '110px'}}" labelWrap>
         <a-row>
           <a-col :span="24">
             <a-form-item name="name" label="定制页面名称">
@@ -13,7 +13,7 @@
               <div class="tip">建议命名规则：流程名称-页面名称</div>
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="24">
             <a-form-item name="type" label="定制页面类型">
               <a-select v-model:value="editForm.type" placeholder="请选择" :options="typeOptions"></a-select>
             </a-form-item>
@@ -24,8 +24,8 @@
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item name="content" label="定制页面说明">
-              <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.content"></customerQuillEditor>
+            <a-form-item name="description" label="定制页面说明">
+              <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.description"></customerQuillEditor>
             </a-form-item>
           </a-col>
         </a-row>
@@ -38,7 +38,7 @@
 import {nextTick, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import API from '@/api/workflow';
-import {formatRichTextBr, validatorNumber} from '@/utils';
+import {formatRichTextBr} from '@/utils';
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 
 let emit = defineEmits(['getList']);
@@ -51,17 +51,17 @@ let editForm = ref({
   type: '',
   name: '',
   url: '',
-  content: ''
+  description: ''
 });
 let rules = reactive({
   type: [{required: true, message: '必填项'}],
   name: [{required: true, message: '必填项'}],
   url: [{required: true, message: '必填项'}],
-  content: [{required: true, message: '必填项'}]
+  description: [{required: true, message: '必填项'}]
 });
 let typeOptions = [
-  {value: '1', label: '定制化开发'},
-  {value: '2', label: '低代码'}
+  {value: 'custom', label: '定制化开发'},
+  {value: 'lowcode', label: '低代码'}
 ];
 let quillEditorRef = ref();
 
@@ -75,7 +75,7 @@ function openModal(type, detail) {
         type: detail.type,
         name: detail.name,
         url: detail.url,
-        content: detail.content
+        description: detail.description
       };
     });
   }
@@ -83,20 +83,21 @@ function openModal(type, detail) {
 
 function closeModal() {
   editFormRef.value.resetFields();
+  quillEditorRef && quillEditorRef.value.reset();
   confirmLoading.value = false;
   visible.value = false;
 }
 
 function submit() {
   let reg = /<\/?.+?\/?>/g;
-  let content = editForm.value.content.replace(reg, '');
-  if (content.length <= 0) {
-    editForm.value.content = content;
+  let description = editForm.value.description.replace(reg, '');
+  if (description.length <= 0) {
+    editForm.value.description = description;
   }
-  editForm.value.content = formatRichTextBr(content);
+  editForm.value.description = formatRichTextBr(editForm.value.description);
   let params = Object.assign({}, editForm.value);
   if (modalType.value === 'edit') {
-    params.code = record.code;
+    params.code = record.value.code;
   }
   editFormRef.value.validate().then(() => {
     confirmLoading.value = true;

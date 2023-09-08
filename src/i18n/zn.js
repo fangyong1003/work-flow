@@ -257,7 +257,7 @@ export default {
   "Append EndEvent": "添加结束事件",
   "End Event": "结束事件",
   'UserTask': '人工审批',
-  "Create User Task": "用户任务",
+  "Create User Task": "创建用户任务",
   "Append UserTask": "添加用户任务",
   "User Task": "用户任务",
   'ExclusiveGateway': '条件网关',

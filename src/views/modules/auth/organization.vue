@@ -192,9 +192,11 @@ export default {
       }
     },
     getList() {
+      let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
       let params = Object.assign({
         pageNum: this.pagination.current,
-        pageSize: this.pagination.pageSize
+        pageSize: this.pagination.pageSize,
+        companyNo: userInfo.companyNo
       }, this.selectedNodes);
       this.loading = true;
       API.getOrganizeList(params).then((res) => {

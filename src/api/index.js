@@ -22,14 +22,14 @@ axios.interceptors.response.use((response) => {
     if (response.data.code === '603103') {//登录过期处理
       if (timer === 0) {
         message.error("未登录或已失效，请重新登录");
-        timer = setInterval(() => {
-          timer++;
-        }, 1000);//开始定时器
+        timer++;
       }
       router.push({path: '/login'});
+      return Promise.reject(response);
     } else {
-      clearInterval(timer);
-      timer = 0;
+      if (timer !== 0 && !response.config.url.includes('/hide/get/public/key')) {
+        timer = 0;
+      }
       return response;
     }
   }
@@ -75,9 +75,7 @@ axios.interceptors.response.use((response) => {
   } else {
     if (timer === 0) {
       message.error("未登录或已失效，请重新登录");
-      timer = setInterval(() => {
-        timer++;
-      }, 1000);//开始定时器
+      timer++;
     }
     router.push({path: '/login'});
     err.message = '连接服务器失败!';

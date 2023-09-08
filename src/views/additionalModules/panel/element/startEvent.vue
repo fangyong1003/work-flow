@@ -34,14 +34,8 @@ watch(() => panelForm.value, (val) => {
 
 function init() {
   if (Object.keys(props.elementDetail).length > 0 && props.elementDetail.config) {
-    let enableRevoke = getWorkflowValue(props.elementDetail, 'enableRevoke', 'config');
-    if (enableRevoke !== undefined) {
-      panelForm.value.enableRevoke = enableRevoke;
-    }
-    let enableTerminate = getWorkflowValue(props.elementDetail, 'enableTerminate', 'config');
-    if (enableRevoke !== undefined) {
-      panelForm.value.enableTerminate = enableTerminate;
-    }
+    panelForm.value.enableRevoke = getWorkflowValue(props.elementDetail, 'enableRevoke', 'config') ?? true;
+    panelForm.value.enableTerminate = getWorkflowValue(props.elementDetail, 'enableTerminate', 'config') ?? true;
   }
 }
 

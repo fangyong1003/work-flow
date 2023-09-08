@@ -41,9 +41,9 @@ watch(() => panelForm.value, (val) => {
 });
 
 function init() {
-  if (Object.keys(props.elementDetail).length > 0) {
-    panelForm.value.messageCode = getWorkflowValue(props.elementDetail, 'messageCode', 'config');
-    panelForm.value.applyRemark = getWorkflowValue(props.elementDetail, 'applyRemark', 'config') || '系统发起';
+  if (Object.keys(props.elementDetail).length > 0 && props.elementDetail.config) {
+    panelForm.value.messageCode = getWorkflowValue(props.elementDetail, 'messageCode', 'config') ?? '';
+    panelForm.value.applyRemark = getWorkflowValue(props.elementDetail, 'applyRemark', 'config') ?? '系统发起';
   }
 }
 

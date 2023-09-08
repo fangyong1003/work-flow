@@ -26,11 +26,8 @@ watch(() => panelForm.value, (val) => {
 });
 
 function init() {
-  if (Object.keys(props.elementDetail).length > 0) {
-    let enableApostille = getWorkflowValue(props.elementDetail, 'enableApostille', 'config');
-    if (enableApostille !== undefined) {
-      panelForm.value.enableApostille = enableApostille;
-    }
+  if (Object.keys(props.elementDetail).length > 0 && props.elementDetail.config) {
+    panelForm.value.enableApostille = getWorkflowValue(props.elementDetail, 'enableApostille', 'config') ?? true;
   }
 }
 

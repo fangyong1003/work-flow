@@ -4,7 +4,7 @@
     <context-menu ref="contextMenuRef">
       <div id="canvas" ref="bpmnCanvasRef" style="height: 100%;flex: auto;"></div>
     </context-menu>
-    <RewritePanel ref="rewritePanelRef" :workflowDetail="workflowDetail" :showType="props.showType"/>
+    <RewritePanel ref="rewritePanelRef" :showType="props.showType"/>
   </a-row>
 </template>
 
@@ -17,13 +17,14 @@ import minimapModule from 'diagram-js-minimap';
 import gridModule from 'diagram-js-grid';
 //流程校验
 import lintModule from 'bpmn-js-bpmnlint';
-// import bpmnlintConfig from '.bpmnlintrc'
+import bpmnLint from '@/views/additionalModules/lint/bpmnlint';
 import translateLocale from '@/i18n/translateUtil';
 import {markRaw, onMounted, ref, watch} from "vue";
 import {useStore} from "vuex";
 import EmptyXML from '@/utils/emptyXML';
-import RewritePaletteProvider from '@/views/additionalModules/palette';
-import RewriteContextPadProvider from '@/views/additionalModules/contextPad';
+import RewritePaletteModule from '@/views/additionalModules/palette';
+import RewriteContextPadModule from '@/views/additionalModules/contextPad';
+import RewriteLabelEditingModule from '@/views/additionalModules/labelEditing';
 import RewritePanel from '@/views/additionalModules/panel/rewritePanel.vue';
 import ContextMenu from '@/views/additionalModules/contextmenu/index.vue';
 
@@ -59,15 +60,15 @@ function initContextMenu(modeler) {
 
 function init(detail) {
   workflowDetail.value = detail;
-  initModeler();
+  initModeler(detail);
   if (!detail.content) {
-    createNewDiagram();
+    createDiagram();
   } else {
-    createNewDiagram(detail.content);
+    createDiagram(detail.content);
   }
 }
 
-function initModeler() {
+function initModeler(detail) {
   let translateLocaleModule = {
     translate: ['value', translateLocale]
   };
@@ -88,22 +89,23 @@ function initModeler() {
         minimapModule,
         gridModule,
         lintModule,
-        RewritePaletteProvider,
-        RewriteContextPadProvider
+        RewritePaletteModule,
+        RewriteContextPadModule,
+        RewriteLabelEditingModule
       ],
-      // linting: {
-      //   bpmnlint: bpmnlintConfig
-      // },
+      linting: {
+        active: true,
+        bpmnlint: bpmnLint
+      }
     });
   }
   store.dispatch('bpmnModeler/setModeler', {modeler: markRaw(bpmnModeler), showType: props.showType});
   bpmnModeler?.get('grid')?.toggle(false);
-  rewritePanelRef && rewritePanelRef.value.init(bpmnModeler);
+  rewritePanelRef && rewritePanelRef.value.init(bpmnModeler, detail);
 }
 
-function createNewDiagram(xml) {
-  let timestamp = Date.now();
-  const xmlString = xml || EmptyXML(`Process_${timestamp}`, `业务流程_${timestamp}`);
+function createDiagram(xml) {
+  const xmlString = xml || EmptyXML(workflowDetail.value.processKey, workflowDetail.value.processName);
   bpmnModeler.importXML(xmlString);
 }
 

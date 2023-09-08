@@ -1,9 +1,8 @@
 <!--申请信息-->
 <template>
   <QuillEditor :theme="props.theme" :content-type="props.contentType" :toolbar="props.toolbar"
-               :read-only="props.readOnly"
-               :enable="props.enable" :placeholder="props.placeholder" :content="props.content"
-               @update:content="update" ref="quillEditorRef"></QuillEditor>
+               :read-only="props.readOnly" :enable="props.enable" :placeholder="props.placeholder"
+               :content="props.content" @update:content="update" ref="quillEditorRef"></QuillEditor>
 </template>
 
 <script setup>
@@ -25,7 +24,7 @@ let emit = defineEmits(['update:content']);
 let quillEditorRef = ref();
 
 function update(content) {
-  let quill = quillEditorRef.value.getQuill()
+  let quill = quillEditorRef.value.getQuill();
   let length = quill.getLength() - 1;
   if (length > props.maxLength) {
     quill.deleteText(props.maxLength, length);

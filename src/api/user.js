@@ -24,11 +24,28 @@ export default {
   checkCode: params => {//校验验证码
     return API.POST(`/risk/manage/${base}/operator/check/code`, params);
   },
-  getcodePage: params => {//获取二维码页面
-    return API.GET(`/risk/manage/${base}/operator/ww/build/panel`, params);
+  getCompanyList: params => {//公司列表
+    return API.POST(`/risk/manage/${base}/permission/company/list`, params);
   },
-  wxCodeLogin: params => {//企业微信登录
-    return API.POST(`/risk/manage/${base}/operator/ww/login`, params);
+
+  /*组织架构*/
+  getOrganizeTree: params => {//树状组织图
+    return API.POST(`/risk/manage/${base}/organize/tree`, params);
+  },
+  getOrganizeList: params => {//组织列表
+    return API.POST(`/risk/manage/${base}/organize/list`, params);
+  },
+  getOrganizeView: params => {//查看组织
+    return API.GET(`/risk/manage/${base}/organize/view`, params);
+  },
+  addOrganize: params => {//新增组织
+    return API.POST(`/risk/manage/${base}/organize/add`, params);
+  },
+  updateOrganize: params => {//修改组织
+    return API.POST(`/risk/manage/${base}/organize/update`, params);
+  },
+  offOrOnOrganize: params => {//启用/禁用组织
+    return API.POST(`/risk/manage/${base}/organize/off/on`, params);
   },
 
   /*菜单*/

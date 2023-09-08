@@ -117,7 +117,7 @@ class RewriteContextPadProvider extends ContextPadProvider {
       deleteAllowed = deleteAllowed[0] === element;
     }
 
-    if (deleteAllowed && element.type !== 'bpmn:StartEvent' && element.type !== 'bpmn:EndEvent') {
+    if (deleteAllowed) {
       assign(actions, {
         'delete': {
           group: 'model',

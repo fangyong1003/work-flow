@@ -10,13 +10,13 @@
               <a-select v-model:value="editForm.type" placeholder="请选择"
                         show-search :filter-option="true"
                         :options="formOption" option-filter-prop="name"
-                        :field-names="{ label: 'type', value: 'name' }"
+                        :field-names="{ label: 'name', value: 'type' }"
                         @change="customFormChange"/>
             </a-form-item>
           </a-col>
           <a-col :span="24">
             <a-form-item name="description" label="定制页面说明">
-              <a-input v-model:value.trim="editForm.description" placeholder="请输入" disabled></a-input>
+              <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.description" readOnly placeholder=""></customerQuillEditor>
             </a-form-item>
           </a-col>
         </a-row>
@@ -29,16 +29,19 @@
 import {nextTick, onMounted, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import API from "@/api/workflow";
+import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 
 let emit = defineEmits(['refreshMessage']);
 let visible = ref(false);
 let confirmLoading = ref(false);
 let editFormRef = ref();
+let quillEditorRef = ref();
 let rules = reactive({
   type: [{required: true, message: '必填项'}]
 });
 let editForm = ref({
   code: '',
+  name: '',
   type: '',
   description: ''
 });
@@ -49,12 +52,12 @@ onMounted(() => {
 });
 
 function openModal(detail) {
-  debugger
   visible.value = true;
   if (detail && Object.keys(detail).length > 0) {
     nextTick(() => {
       editForm.value = {
         code: detail.code,
+        name: detail.name,
         type: detail.type,
         description: detail.description
       };
@@ -64,7 +67,9 @@ function openModal(detail) {
 
 function closeModal() {
   editFormRef.value.resetFields();
+  quillEditorRef && quillEditorRef.value.reset()
   editForm.value.code = '';
+  editForm.value.name = '';
   confirmLoading.value = false;
   visible.value = false;
 }
@@ -95,6 +100,8 @@ function getFormList() {
 }
 
 function customFormChange(value, option) {
+  editForm.value.code = option.code;
+  editForm.value.name = option.name;
   editForm.value.description = option.description;
 }
 

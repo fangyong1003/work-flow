@@ -1,6 +1,6 @@
 <!--工作流-上线审核-->
 <template>
-  <div v-if="props.visible">
+  <div v-if="props.visible" style="height: 100%">
     <workflow-detail-version :record="props.record" :workflowDetail="props.workflowDetail"
                              showType="approval" @go-back="isQuery => goBack(isQuery)"/>
   </div>

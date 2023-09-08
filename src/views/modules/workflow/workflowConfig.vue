@@ -15,7 +15,6 @@
                 v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:offline')">下线
       </a-button>
       <a-button @click="goBack(false)">关闭</a-button>
-      <a-button type="primary" @click="openXMLPreviewModel">预览</a-button>
     </a-row>
     <a-row class="content" :style="{margin: props.showType !== 'detail' ? '0 24px' : '0'}">
       <workflow-config-model ref="workflowConfigModelRef" :showType="props.showType"/>
@@ -38,9 +37,9 @@
 </template>
 
 <script setup>
-import {createVNode, nextTick, ref, watch} from "vue";
+import {nextTick, ref, watch} from "vue";
 import {EnvironmentOutlined, TableOutlined, MinusOutlined, PlusOutlined} from '@ant-design/icons-vue';
-import {message, Modal} from 'ant-design-vue';
+import {message} from 'ant-design-vue';
 import API from '@/api/workflow';
 import {hasBtnAuth} from "@/utils";
 import WorkflowConfigEnable from "@/components/workflow/workflowConfigEnable.vue";
@@ -57,6 +56,7 @@ let props = defineProps({
 });
 let workflowEnableRef = ref();
 let workflowConfigModelRef = ref();
+let lintModule = null;
 let minimap = null;
 let gridModule = null;
 let canvas = null;
@@ -81,6 +81,9 @@ watch(() => store.state.bpmnModeler.modeler, (modeler) => {
     modeler.on('canvas.viewbox.changed', ({viewbox}) => {
       currentScale.value = viewbox.scale;
     });
+    if(props.showType !== 'detail') {
+      lintModule = modeler?.get('linting');
+    }
   }
 }, {
   deep: true
@@ -105,12 +108,11 @@ function openModal(type) {
 }
 
 function processValidator() {
-
+  lintModule && lintModule.toggle();
 }
 
 async function save() {
   try {
-    debugger
     let {xml} = await store.state.bpmnModeler.modeler.saveXML();
     let submitInfo = workflowConfigModelRef.value.getSubmitInfo();
     if (!submitInfo) {
@@ -155,15 +157,6 @@ function zoomOut() {
 function zoomIn() {
   currentScale.value = new Big(currentScale.value).plus(0.1).toNumber();
   zoomReset(currentScale.value);
-}
-
-async function openXMLPreviewModel() {
-  let {xml} = await store.state.bpmnModeler.modeler.saveXML({format: true, preamble: true});
-  Modal.info({
-    width: 1500,
-    title: '',
-    content: createVNode('pre', {}, xml)
-  });
 }
 </script>
 

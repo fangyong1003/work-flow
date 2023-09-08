@@ -41,7 +41,7 @@
             <a-form-item name="variableCode" label="变量字段">
               <a-select v-model:value="editForm.variableCode" placeholder="请选择"
                         @change="(value, option) => assignCodeChange(value, option, 'variable')">
-                <a-select-option v-for="item in props.variables" :value="item.code" :label="item.name"
+                <a-select-option v-for="item in variables" :value="item.code" :label="item.name"
                                  :key="item.code">
                   <span>{{ item.name }}</span>
                 </a-select-option>
@@ -55,11 +55,11 @@
 </template>
 
 <script setup>
-import {nextTick, onMounted, reactive, ref} from "vue";
+import {computed, nextTick, onActivated, onDeactivated, onMounted, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import UserAPI from "@/api/user";
 
-let props = defineProps({variables: {type: Array, default: () => []}});
+let props = defineProps({globalVariables: {type: Array, default: () => []}});
 let emit = defineEmits(['refreshMessage']);
 let visible = ref(false);
 let confirmLoading = ref(false);
@@ -82,7 +82,7 @@ let assignTypeOptions = [
   {value: 'group', label: '指定角色'},
   {value: 'assignee', label: '指定人员'},
   {value: 'applicant', label: '申请人'},
-  {value: 'bizOwner', label: '业务经理'},
+  {value: 'bizOwner', label: '业务经理(动态获取主/协办)'},
   {value: 'firstLevelDirector', label: '部门负责人(第1级)'},
   {value: 'secondLevelDirector', label: '上级部门负责人(第2级)'},
   {value: 'thirdLevelDirector', label: '第三级部门负责人'},
@@ -98,13 +98,17 @@ onMounted(() => {
   getOperators();
 });
 
+let variables = computed(() => {
+  return props.globalVariables.filter(item => item.type === 'employee');
+});
+
 function openModal(detail) {
   visible.value = true;
   let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
   editForm.value.companyName = userInfo.companyName;
-  editForm.value.assignType = detail.assignType;
   if (detail && Object.keys(detail).length > 0) {
     nextTick(() => {
+      editForm.value.assignType = detail.assignType;
       let params = {};
       if (detail.assignType === 'variable') {
         params = {
@@ -155,7 +159,8 @@ function submit() {
 }
 
 function getRoles() {
-  UserAPI.getAllRoleList().then(res => {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  UserAPI.getAllRoleList({companyNo: userInfo.companyNo, roleName: '', roleStatus: ''}).then(res => {
     if (res.code === '000000') {
       roleOption.value = res.data || [];
     } else {
@@ -166,7 +171,8 @@ function getRoles() {
 }
 
 function getOperators() {
-  UserAPI.getAllOperatorList({name: ''}).then(res => {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  UserAPI.getAllOperatorList({companyNo: userInfo.companyNo, name: ''}).then(res => {
     if (res.code === '000000') {
       operatorOption.value = res.data || [];
     } else {
@@ -176,13 +182,10 @@ function getOperators() {
 }
 
 function assignTypeChange() {
-  if (editForm.value.assignType === 'variable') {
-    editForm.value.variableCode = '';
-    editForm.value.variableName = '';
-  } else {
-    editForm.value.assignCode = [];
-    editForm.value.assignCodeArr = [];
-  }
+  editForm.value.variableCode = '';
+  editForm.value.variableName = '';
+  editForm.value.assignCode = [];
+  editForm.value.assignCodeArr = [];
 }
 
 function assignCodeChange(value, option, fieldName) {
