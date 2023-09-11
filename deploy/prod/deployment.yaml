@@ -23,8 +23,8 @@ spec:
           configMap:
             name: config-fronted-znjf-workflow-admin
             items:
-              - key: workflow-admin.znjf33.com.conf
-                path: workflow-admin.znjf33.com.conf
+              - key: workflow.znjf33.com.conf
+                path: workflow.znjf33.com.conf
             defaultMode: 420
       containers: 
         - name: fronted-znjf-workflow-admin
@@ -70,7 +70,7 @@ metadata:
   annotations:
     kubesphere.io/creator: admin
 data:
-  workflow-admin.znjf33.com.conf: |-
+  workflow.znjf33.com.conf: |-
     server {
             listen          80;
             listen          443;
