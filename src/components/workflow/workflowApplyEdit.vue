@@ -51,7 +51,7 @@
                 <span>{{ record.source ? (record.source === 'biz' ? '业务数据' : '人工审批填写') : '' }}</span>
               </template>
               <template v-if="column.dataIndex === 'type'">
-                <span>{{ formatTypes(record.type) }}</span>
+                <span>{{ formatType(record.type) }}</span>
               </template>
               <template v-if="column.dataIndex === 'mandatory'">
                 <span>{{ record.source === 'user' ? (record.mandatory ? '必填' : '非必填') : '' }}</span>
@@ -221,7 +221,7 @@ function refreshMessage(item) {
   dataSource.value.push(variable);
 }
 
-function formatTypes(type) {
+function formatType(type) {
   switch (type) {
     case 'text':
       return '文本';

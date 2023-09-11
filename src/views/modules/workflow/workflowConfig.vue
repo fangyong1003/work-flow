@@ -81,9 +81,6 @@ watch(() => store.state.bpmnModeler.modeler, (modeler) => {
     modeler.on('canvas.viewbox.changed', ({viewbox}) => {
       currentScale.value = viewbox.scale;
     });
-    if(props.showType !== 'detail') {
-      lintModule = modeler?.get('linting');
-    }
   }
 }, {
   deep: true
@@ -108,6 +105,7 @@ function openModal(type) {
 }
 
 function processValidator() {
+  lintModule = store.state.bpmnModeler.modeler?.get('linting');
   lintModule && lintModule.toggle();
 }
 

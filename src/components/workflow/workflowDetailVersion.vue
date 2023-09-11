@@ -26,7 +26,7 @@
           </tr>
           <tr>
             <td>上线说明</td>
-            <td colspan="3">{{ props.workflowDetail.applyRemark }}</td>
+            <td colspan="3" v-html="props.workflowDetail.applyRemark"></td>
           </tr>
           <tr>
             <td>流程名称</td>
@@ -91,8 +91,8 @@
 </template>
 
 <script setup>
-import {computed, ref} from "vue";
-import {hasBtnAuth} from "@/utils";
+import {computed, ref, watch} from "vue";
+import {formatRichTextBr, hasBtnAuth} from "@/utils";
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 import WorkflowConfig from "@/views/modules/workflow/workflowConfig.vue";
 import API from "@/api/workflow";
@@ -151,14 +151,29 @@ let workflowConfigVisible = computed(() => {
   return tabsActiveKey.value === '2';
 });
 
+watch(() => editForm.value.approvalRemark, (val, oldVal) => {
+  let reg = /<\/?.+?\/?>/g;
+  let approvalRemark = editForm.value.approvalRemark.replace(reg, '');
+  if (approvalRemark.length <= 0) {
+    editForm.value.approvalRemark = approvalRemark;
+  }
+})
+
 function handleOperation(result) {
-  let params = {
-    workflowId: props.workflowDetail.id,
-    processKey: props.workflowDetail.processKey,
-    approvalRemark: editForm.value.approvalRemark,
-    result: result
-  };
+  let reg = /<\/?.+?\/?>/g;
+  let approvalRemark = editForm.value.approvalRemark.replace(reg, '');
+  if (approvalRemark.length <= 0) {
+    editForm.value.approvalRemark = approvalRemark;
+  } else {
+    editForm.value.approvalRemark = formatRichTextBr(editForm.value.approvalRemark);
+  }
   editFormRef.value.validate().then(() => {
+    let params = {
+      workflowId: props.workflowDetail.id,
+      processKey: props.workflowDetail.processKey,
+      approvalRemark: editForm.value.approvalRemark,
+      result: result
+    };
     API.approvalWorkflowDefinition(params).then((res) => {
       if (res.code === '000000') {
         goBack(true);
@@ -187,7 +202,17 @@ function goBack(isQuery) {
 function formatType(type) {
   switch (type) {
     case 'text':
-      return '字符串';
+      return '文本';
+    case 'num':
+      return '数值';
+    case 'file':
+      return '附件';
+    case 'dropbox':
+      return '下拉框';
+    case 'checkbox':
+      return '多选框';
+    case 'employee':
+      return '选择员工';
     default:
       return type;
   }
@@ -202,6 +227,7 @@ defineExpose({resetTabs});
   height: 100%;
   z-index: 1000;
   position: relative;
+  overflow: auto;
 
   :deep(.ant-tabs-extra-content) {
     bottom: 0 !important;
@@ -256,6 +282,7 @@ defineExpose({resetTabs});
 
 .approval-version {
   height: 100%;
+  overflow: auto;
 
   :deep(.ant-tabs-extra-content) {
     position: absolute;

@@ -51,7 +51,7 @@ function openModal(type, detail) {
   nextTick(() => {
     editForm.value.processName = detail.processName;
   });
-  let modeler = store.state.bpmnModeler.modeler
+  let modeler = store.state.bpmnModeler.modeler;
   eventBus = modeler?.get('eventBus');
   lintModule = modeler?.get('linting');
   visible.value = true;
@@ -72,14 +72,16 @@ function submit() {
   }
   editForm.value.remark = formatRichTextBr(editForm.value.remark);
   editFormRef.value.validate().then(() => {
-    if(operationType.value === 'online') {
+    if (operationType.value === 'online') {
       processValidator().then(res => {
-        if(res) {
-          handleSubmit()
+        if (res) {
+          handleSubmit();
+        } else {
+          closeModal();
         }
-      })
+      });
     } else {
-      handleSubmit()
+      handleSubmit();
     }
   });
 }
@@ -108,15 +110,28 @@ function processValidator() {
   lintModule.update();
   return new Promise((resolve) => {
     eventBus.once('linting.completed', function (event) {
-      const issues = event.issues;
-      console.log(issues);
+      let issues = event.issues;
+      let errors = 0, warnings = 0, infos = 0;
       if (Object.keys(issues).length > 0) {
-        message.error('工作流配置有误，请检查');
-        resolve(false)
-      } else {
-        resolve(true)
+        for (let id in issues) {
+          issues[id].forEach(function (issue) {
+            if (issue.category === 'error') {
+              errors++;
+            } else if (issue.category === 'warn') {
+              warnings++;
+            } else if (issue.category === 'info') {
+              infos++;
+            }
+          });
+        }
       }
-    })
+      if (errors > 0) {
+        message.error('工作流配置有误，请检查');
+        resolve(false);
+      } else {
+        resolve(true);
+      }
+    });
   });
 }
 

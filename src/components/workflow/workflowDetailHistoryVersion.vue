@@ -1,6 +1,6 @@
 <!--工作流-查看-版本记录-->
 <template>
-  <div style="height: 100%;">
+  <div class="history">
     <a-card :bordered="false" class="table-card" v-if="toggle === 1">
       <a-table :loading="loading" :data-source="tableInfo.dataSource" :columns="columns"
                :row-key="record => record.id" :pagination="false" :scroll="{x: 'max-content'}">
@@ -127,5 +127,9 @@ defineExpose({getList});
 </script>
 
 <style scoped lang="less">
-
+.history {
+  height: 100%;
+  background: #f0f2f5;
+  overflow: auto;
+}
 </style>

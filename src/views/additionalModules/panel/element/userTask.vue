@@ -5,41 +5,46 @@
       <div :class="['message-title',{'btn-trigger': task.assignRules.length > 0}]">
         <span class="message-label ant-form-item-required">审批人:</span>
         <plus-circle-outlined @click="openModal('approval')"
-                              v-if="props.showType !== 'detail' && task.assignRules.length === 0"/>
-        <edit-outlined @click="openModal('approval', task.assignRules[0])"
-                       v-if="props.showType !== 'detail' && task.assignRules.length > 0"/>
+                              v-if="props.showType !== 'detail'"/>
+        <!--        <edit-outlined @click="openModal('approval', task.assignRules[0])"-->
+        <!--                       v-if="props.showType !== 'detail' && task.assignRules.length > 0"/>-->
       </div>
       <template v-for="(item, index) in task.assignRules" :key="index">
-        <a-row v-if="item.assignType === 'variable'" class="variable-trigger">
-          <a-col :span="22">
-            <span class="trigger-value">{{ item.assignValues[0].name }}</span>
-          </a-col>
-          <a-col :span="2">
-            <close-outlined @click="deleteVariables('approval', {index}, item)"
-                            v-if="props.showType !== 'detail'"/>
-          </a-col>
-        </a-row>
-        <template v-else-if="item.assignType === 'group' || item.assignType === 'assignee'">
-          <a-row v-for="(assignValue, assignValueIndex) in item.assignValues"
-                 :class="['variable-trigger',{'trigger-padding': index > 0}]">
+        <template v-if="item.assignType === 'variable'">
+          <a-row :class="['variable-trigger',{'trigger-padding': index > 0}]">
             <a-col :span="22">
-              <span class="trigger-value">{{ assignValue.name }}</span>
+              <span class="trigger-value">{{ item.assignValues[0].name }}</span>
             </a-col>
             <a-col :span="2">
-              <close-outlined @click="deleteVariables('approval', {subIndex:assignValueIndex, index:index}, item)"
+              <close-outlined @click="deleteVariables('approval', {index}, item)"
                               v-if="props.showType !== 'detail'"/>
             </a-col>
           </a-row>
         </template>
-        <a-row v-else class="variable-trigger">
-          <a-col :span="22">
-            <span class="trigger-value">{{ formatAssignType(item.assignType) }}</span>
-          </a-col>
-          <a-col :span="2">
-            <close-outlined @click="deleteVariables('approval', {index}, item)"
-                            v-if="props.showType !== 'detail'"/>
-          </a-col>
-        </a-row>
+        <template v-else-if="item.assignType === 'group' || item.assignType === 'assignee'">
+          <div :class="[{'trigger-padding': index > 0}]">
+            <a-row v-for="(assignValue, assignValueIndex) in item.assignValues" class='variable-trigger'>
+              <a-col :span="22">
+                <span class="trigger-value">{{ assignValue.name }}</span>
+              </a-col>
+              <a-col :span="2">
+                <close-outlined @click="deleteVariables('approval', {subIndex:assignValueIndex, index:index}, item)"
+                                v-if="props.showType !== 'detail'"/>
+              </a-col>
+            </a-row>
+          </div>
+        </template>
+        <template v-else>
+          <a-row :class="['variable-trigger',{'trigger-padding': index > 0}]">
+            <a-col :span="22">
+              <span class="trigger-value">{{ formatAssignType(item.assignType) }}</span>
+            </a-col>
+            <a-col :span="2">
+              <close-outlined @click="deleteVariables('approval', {index}, item)"
+                              v-if="props.showType !== 'detail'"/>
+            </a-col>
+          </a-row>
+        </template>
       </template>
     </div>
     <a-form-item name="taskType" label="审批类型:">
@@ -112,11 +117,11 @@
               {{ item.allowValues.join(',') }}
             </a-tooltip>
           </div>
-<!--          <div class="trigger-icon" v-if="props.showType !== 'detail'">-->
-<!--            <edit-outlined style="padding-right: 13px" @click="() => openModal('variables', item, index)"/>-->
-<!--            <delete-outlined style="padding-right: 13px" @click="deleteVariables('variables', {index})"/>-->
-<!--            <a-switch v-model:checked="item.visible"/>-->
-<!--          </div>-->
+          <!--          <div class="trigger-icon" v-if="props.showType !== 'detail'">-->
+          <!--            <edit-outlined style="padding-right: 13px" @click="() => openModal('variables', item, index)"/>-->
+          <!--            <delete-outlined style="padding-right: 13px" @click="deleteVariables('variables', {index})"/>-->
+          <!--            <a-switch v-model:checked="item.visible"/>-->
+          <!--          </div>-->
         </div>
       </template>
     </div>
@@ -282,7 +287,12 @@ function refreshMessage(item) {
       });
       params.assignValues = assignValues;
     }
-    task.assignRules = [params];
+    let assignRuleIndex = task.assignRules.findIndex(assignRule => assignRule.assignType === item.assignType);
+    if (assignRuleIndex !== -1) {
+      task.assignRules.splice(assignRuleIndex, 1, params);
+    } else {
+      task.assignRules.push(params);
+    }
   } else if (modalType.value === 'customForm') {
     task.customForm = {type: item.type, code: item.code, name: item.name, description: item.description};
   } else if (modalType.value === 'variables') {
@@ -357,8 +367,12 @@ defineExpose({init});
   }
 }
 
-.variable-trigger + .variable-trigger {
-  margin-top: 8px;
+//.variable-trigger + .variable-trigger {
+//  margin-top: 8px;
+//}
+
+.trigger-padding {
+  margin-top: 16px;
 }
 
 .trigger {

@@ -41,7 +41,7 @@ export default {
   },
   //流程变更审核
   approvalWorkflowDefinition: params => {
-    return API.GET(`/workflow/${base}/definition/approval`, params);
+    return API.POST(`/workflow/${base}/definition/approval`, params);
   },
   //定制页面列表
   workflowFormList: params => {

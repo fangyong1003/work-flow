@@ -65,7 +65,7 @@ import StartEvent from "@/views/additionalModules/panel/element/startEvent.vue";
 import MessageEvent from "@/views/additionalModules/panel/element/messageEvent.vue";
 import EndEvent from "@/views/additionalModules/panel/element/endEvent.vue";
 import UserTask from "@/views/additionalModules/panel/element/userTask.vue";
-import ServiceTask from "@/views/additionalModules/panel/element/ServiceTask.vue";
+import ServiceTask from "@/views/additionalModules/panel/element/serviceTask.vue";
 import UserAPI from "@/api/user";
 import Subprocess from "@/views/additionalModules/panel/element/subprocess.vue";
 import ExclusiveGatewayCondition from "@/components/workflow/exclusiveGatewayCondition.vue";
