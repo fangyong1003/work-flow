@@ -7,13 +7,16 @@
         <a-row>
           <a-col :span="12">
             <a-form-item name="flowName" label="连接线上文案">
-              <a-input v-model:value.trim="editForm.flowName" placeholder="请输入"></a-input>
+              <a-input v-model:value.trim="editForm.flowName" placeholder="请输入"
+                       :disabled="props.showType === 'detail'"></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="12" class="custom-form-item">
             <a-form-item name="defaultFlow" label="默认顺序流">
-              <a-switch v-model:checked="editForm.defaultFlow"/>
-              <a-button type="primary" @click="addCondition" style="float: right">添加条件</a-button>
+              <a-switch v-model:checked="editForm.defaultFlow" :disabled="props.showType === 'detail'"/>
+              <a-button type="primary" @click="addCondition" style="float: right" v-if="props.showType !== 'detail'">
+                添加条件
+              </a-button>
             </a-form-item>
           </a-col>
         </a-row>
@@ -31,11 +34,12 @@
                           :field-names="{ label: 'name', value: 'code' }"
                           :options="props.globalVariables"
                           :key="column.dataIndex+index"
-                          @change="(value, option) => variableCodeChange(value, option, index, firstIndex)"></a-select>
+                          @change="(value, option) => variableCodeChange(value, option, index, firstIndex)"
+                          :disabled="props.showType === 'detail'"></a-select>
               </template>
               <template v-if="column.dataIndex === 'logic'">
                 <a-select v-model:value="record.logic" placeholder="请选择" allow-clear size="small"
-                          :key="column.dataIndex+index">
+                          :key="column.dataIndex+index" :disabled="props.showType === 'detail'">
                   <template v-if="record.variableType === 'num'">
                     <a-select-option value="gt">&gt</a-select-option>
                     <a-select-option value="lt">&lt</a-select-option>
@@ -54,9 +58,9 @@
               </template>
               <template v-if="column.dataIndex === 'checkValue'">
                 <a-input size="small" v-model:value="record.checkValue" placeholder="请输入"
-                         :key="column.dataIndex+index"/>
+                         :key="column.dataIndex+index" :disabled="props.showType === 'detail'"/>
               </template>
-              <template v-else-if="column.dataIndex === 'operation'">
+              <template v-if="column.dataIndex === 'operation' && props.showType !== 'detail'">
                 <a @click="addSubCondition(condition)">添加</a>
                 <a @click="deleteCondition(condition, index, firstIndex)">删除</a>
               </template>
@@ -70,8 +74,9 @@
 
 <script setup>
 import {nextTick, reactive, ref} from "vue";
+import {message} from "ant-design-vue";
 
-let props = defineProps({globalVariables: {type: Array, default: []}});
+let props = defineProps({globalVariables: {type: Array, default: []}, showType: {type: String, default: 'apply'}});
 let emit = defineEmits(['refreshCondition']);
 let visible = ref(false);
 let confirmLoading = ref(false);
@@ -82,7 +87,7 @@ let rules = reactive({
 });
 let editForm = ref({
   flowName: '',
-  defaultFlow: true
+  defaultFlow: false
 });
 let columns = [
   {
@@ -115,12 +120,41 @@ let conditions = ref([]);
 
 function openModal(elementDetail) {
   visible.value = true;
+  columns = [
+    {
+      title: '条件变量字段',
+      dataIndex: 'variableCode',
+      key: 'variableCode',
+      width: 218
+    },
+    {
+      title: '运算符',
+      dataIndex: 'logic',
+      key: 'logic',
+      width: 218
+    },
+    {
+      title: '阈值',
+      dataIndex: 'checkValue',
+      key: 'checkValue',
+      width: 218
+    }
+  ];
+  if (props.showType !== 'detail') {
+    columns.push({
+      title: '操作',
+      dataIndex: 'operation',
+      key: 'operation',
+      fixed: 'right',
+      width: 218
+    });
+  }
   if (elementDetail && Object.keys(elementDetail).length > 0) {
     let sequenceFlow = elementDetail.config?.sequenceFlow || {};
     nextTick(() => {
       editForm.value = {
         flowName: sequenceFlow.flowName ?? '',
-        defaultFlow: sequenceFlow.defaultFlow ?? true
+        defaultFlow: sequenceFlow.defaultFlow ?? false
       };
       conditions.value = sequenceFlow.conditions ?? [];
     });
@@ -135,6 +169,10 @@ function closeModal() {
 }
 
 function submit() {
+  if (!editForm.value.defaultFlow && conditions.value.length <= 0) {
+    message.info('请添加至少一个出口条件');
+    return;
+  }
   let params = Object.assign({}, editForm.value);
   params.conditions = conditions.value;
   editFormRef.value.validate().then(() => {

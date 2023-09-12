@@ -65,11 +65,6 @@ function closeModal() {
 }
 
 function submit() {
-  let reg = /<\/?.+?\/?>/g;
-  let remark = editForm.value.remark.replace(reg, '');
-  if (remark.length <= 0) {
-    editForm.value.remark = remark;
-  }
   editForm.value.remark = formatRichTextBr(editForm.value.remark);
   editFormRef.value.validate().then(() => {
     if (operationType.value === 'online') {

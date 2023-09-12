@@ -102,26 +102,32 @@ export function isURL(s) {
  * @param richText
  */
 export function formatRichTextBr(richText) {
-  let reg = /<p><br><\/p>/gim;
-  let t = [];
-  let arr = [];
-  while (t = reg.exec(richText)) {
-    arr.push(t.index);
-  }
-  let start = 0;
-  let end = richText.length;
-  let blankLength = 11; //空行的标签字符串长度
-  for (let n = 0; n < arr.length; n++) {
-    if (arr[n] === n * blankLength) {
-      start = (n + 1) * blankLength;
+  let reg = /<\/?.+?\/?>/g;
+  let str = richText.replace(reg, '');
+  if(str.length <= 0) {
+    return str
+  } else {
+    let reg = /<p><br><\/p>/gim;
+    let t = [];
+    let arr = [];
+    while (t = reg.exec(richText)) {
+      arr.push(t.index);
     }
-  }
-  for (let n = arr.length; n > 0; n--) {
-    if (arr[n - 1] === richText.length - ((arr.length - (n - 1)) * blankLength)) {
-      end = arr[n - 1];
+    let start = 0;
+    let end = richText.length;
+    let blankLength = 11; //空行的标签字符串长度
+    for (let n = 0; n < arr.length; n++) {
+      if (arr[n] === n * blankLength) {
+        start = (n + 1) * blankLength;
+      }
     }
+    for (let n = arr.length; n > 0; n--) {
+      if (arr[n - 1] === richText.length - ((arr.length - (n - 1)) * blankLength)) {
+        end = arr[n - 1];
+      }
+    }
+    return richText.slice(start, end);
   }
-  return richText.slice(start, end);
 }
 
 /**

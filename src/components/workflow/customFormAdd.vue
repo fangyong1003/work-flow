@@ -30,6 +30,7 @@ import {nextTick, onMounted, reactive, ref} from "vue";
 import {message} from 'ant-design-vue';
 import API from "@/api/workflow";
 import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
+import {formatRichTextBr} from "@/utils";
 
 let emit = defineEmits(['refreshMessage']);
 let visible = ref(false);
@@ -75,6 +76,7 @@ function closeModal() {
 }
 
 function submit() {
+  editForm.value.description = formatRichTextBr(editForm.value.description);
   let params = Object.assign({}, editForm.value);
   editFormRef.value.validate().then(() => {
     emit('refreshMessage', params);

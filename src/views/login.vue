@@ -121,7 +121,6 @@
 </template>
 <script>
 import API from '@/api/user';
-import API1 from '@/api/operator';
 import * as ww from '@wecom/jssdk';
 import {message} from "ant-design-vue";
 import {addMask} from '@/utils';
@@ -175,7 +174,7 @@ export default {
   methods: {
     fetchData() {
       this.isOri = false;
-      API1.getcodePage().then((res) => {
+      API.getcodePage().then((res) => {
         if (res.code === '000000') {
           this.wwLogin(res.data);
         }
@@ -216,7 +215,7 @@ export default {
     },
     getCacheLogin(code, state) {
       if (code != '') {
-        API1.wxCodeLogin({
+        API.wxCodeLogin({
           'code': code,
           'state': state,
           "channel": "RISK4.0"

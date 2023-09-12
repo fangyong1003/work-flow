@@ -5,7 +5,7 @@ let base = ENV.baseURLV1;
 export default {
   /*本司员工*/
   getOperatorList: params => {//员工列表
-    return API.POST(`/risk/manage/${base}/permission/operator/list`, params);
+    return API.POST(`/workflows/security/${base}/permission/operator/list`, params);
   },
   getOperatorView: params => {//查看员工
     return API.GET(`/risk/manage/${base}/permission/operator/view`, params);
@@ -49,12 +49,5 @@ export default {
   },
   getOperatorByRoleNo: params => {//根据角色号和公司标识查员工
     return API.GET(`/risk/manage/${base}/permission/role/get/operator`, params);
-  },
-
-  getcodePage: params => {//获取二维码页面
-    return API.GET(`/risk/manage/${base}/operator/ww/build/panel`, params);
-  },
-  wxCodeLogin: params => {//企业微信登录
-    return API.POST(`/risk/manage/${base}/operator/ww/login`, params);
   }
 };

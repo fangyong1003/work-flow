@@ -33,47 +33,17 @@ export default defineConfig(({mode}) => {
       cors: true,
       // 自定义代理规则
       proxy: {
-        '/risk/': {
-          changeOrigin: true,
-          secure: false,
-          target: 'http://credit4-test.znjf33.cn'
-          // target: 'http://172.16.33.231:9082'
-          // target: '172.16.33.231:9182'
-        },
-        '/workflow/': {
+        // '/risk/': {
+        //   changeOrigin: true,
+        //   secure: false,
+        //   target: 'http://credit4-test.znjf33.cn'
+        //   // target: 'http://172.16.33.231:9082'
+        //   // target: '172.16.33.231:9182'
+        // },
+        '/workflows/': {
           changeOrigin: true,
           secure: false,
           target: 'http://workflow-test.znjf33.cn'
-        },
-        '/contract/*': {
-          changeOrigin: true,
-          secure: false,
-          target: 'https://credit-test.znjf33.cn'
-        },
-        '/loan/*': {
-          changeOrigin: true,
-          secure: false,
-          target: 'https://credit-test.znjf33.cn'
-        },
-        '/supply/*': {
-          changeOrigin: true,
-          secure: false,
-          target: 'https://credit-test.znjf33.cn'
-        },
-        '/user/*': {
-          changeOrigin: true,
-          secure: false,
-          target: 'https://credit-test.znjf33.cn'
-        },
-        '/oa/*': {
-          changeOrigin: true,
-          secure: false,
-          target: 'https://credit-test.znjf33.cn'
-        },
-        '/approval/*': {
-          changeOrigin: true,
-          secure: false,
-          target: 'https://credit-test.znjf33.cn'
         },
         '/websocket/*': {
           changeOrigin: true,

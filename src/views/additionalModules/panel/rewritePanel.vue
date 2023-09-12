@@ -42,6 +42,7 @@
     </div>
   </div>
   <exclusive-gateway-condition ref="exclusiveGatewayConditionRef" :globalVariables="workflowDetail.variables"
+                               :showType="props.showType"
                                @refresh-condition="item => refreshCondition(item)"/>
 </template>
 
@@ -137,7 +138,10 @@ function addListener(modeler) {
       task.taskNameZn = businessObject.name;
       panelForm.value.taskNameZn = businessObject.name;
       if (isSequenceFlowLabel(element)) {
-        task.config = {...task.config, sequenceFlow: {flowName: businessObject.name}};
+        task.config = {
+          ...task.config,
+          sequenceFlow: {...task?.config?.sequenceFlow, ...{flowName: businessObject.name}}
+        };
       }
     }
   });
@@ -194,11 +198,12 @@ function addListener(modeler) {
   });
 
   modeler.on('element.dblclick', ({element}) => {
-    if (props.showType === 'detail') {
-      return;
-    }
     if (isExclusiveGateway(element)) {
-      exclusiveGatewayConditionRef && exclusiveGatewayConditionRef.value.openModal(elementComponent[element.id].task);
+      let elementId = element.id
+      if(element.id.indexOf('_label') !== -1) {
+        elementId = element.id.substring(0, element.id.indexOf('_label'));
+      }
+      exclusiveGatewayConditionRef && exclusiveGatewayConditionRef.value.openModal(elementComponent[elementId].task);
     }
   });
 }
@@ -346,6 +351,8 @@ function refreshConfig(panelForm) {
 function refreshCondition(sequenceFlow) {
   let task = elementComponent[currentElementId.value]?.task;
   if (task) {
+    let activeElement = elementComponent[currentElementId.value]?.element;
+    setNameValue(activeElement, sequenceFlow.flowName, store.state.bpmnModeler.modeling);
     task.config = {...task.config, sequenceFlow: {...task?.config?.sequenceFlow, ...sequenceFlow}};
   }
 }
@@ -356,12 +363,20 @@ function getPanelInfo() {
     return;
   }
   let tasks = [];
+  let flag = false
   Object.values(elementComponent).forEach(item => {
     let task = Object.assign({}, item.task);
     if (Object.keys(task).length > 0) {
+      if (task.taskName === 'SequenceFlow' && task?.config?.sequenceFlow.conditions.length <= 0) {
+        flag = true
+      }
       tasks.push(task);
     }
   });
+  if (flag) {
+    message.info('请添加出口条件');
+    return;
+  }
   return tasks;
 }
 

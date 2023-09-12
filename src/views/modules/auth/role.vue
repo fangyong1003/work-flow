@@ -13,9 +13,9 @@
           <div class="ant-form-item-btn">
             <a-button type="primary" @click="search">查询</a-button>
             <a-button @click="reset">重置</a-button>
-            <a-button type="primary" v-if="hasBtnAuth($route.meta.permissions, 'sys:role:button:add')"
-                      @click="edit('add')">新增
-            </a-button>
+<!--            <a-button type="primary" v-if="hasBtnAuth($route.meta.permissions, 'sys:role:button:add')"-->
+<!--                      @click="edit('add')">新增-->
+<!--            </a-button>-->
           </div>
         </a-form-item>
       </a-form>
@@ -40,8 +40,8 @@
             <span v-else>{{ formatAuthorizationStatus(record.authorizationStatus) }}</span>
           </template>
           <template v-if="column.dataIndex === 'operation'">
-            <a v-if="hasBtnAuth($route.meta.permissions, 'sys:role:button:update')"
-               @click="edit('edit',record)">编辑</a>
+<!--            <a v-if="hasBtnAuth($route.meta.permissions, 'sys:role:button:update')"-->
+<!--               @click="edit('edit',record)">编辑</a>-->
             <a v-if="hasBtnAuth($route.meta.permissions, 'sys:role:button:authorize') && record.authorizationStatus !== '1'"
                @click="openModal(record, 'auth')">授权</a>
             <a v-if="hasBtnAuth($route.meta.permissions, 'sys:role:button:authorize:approval') && record.authorizationStatus === '1'"
@@ -98,11 +98,11 @@ let roleColumns = reactive([
     dataIndex: 'updateTime',
     key: 'updateTime'
   },
-  {
-    title: '启用状态',
-    dataIndex: 'status',
-    key: 'status'
-  },
+  // {
+  //   title: '启用状态',
+  //   dataIndex: 'status',
+  //   key: 'status'
+  // },
   {
     title: '授权审核状态',
     dataIndex: 'authorizationStatus',

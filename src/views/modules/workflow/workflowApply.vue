@@ -245,7 +245,7 @@ function openModal(record, type) {
   if (type === 'config') {
     toggle.value = 2;
   } else {
-    getWorkflowDefinitionModel(record, type).then(detail => {
+    getWorkflowModel(record, type).then(detail => {
       if (detail) {
         workflowDetail.value = detail;
         if (type === 'reCheck') {
@@ -258,7 +258,7 @@ function openModal(record, type) {
   }
 }
 
-function getWorkflowDefinitionModel(record, type) {
+function getWorkflowModel(record, type) {
   let method = type === 'reCheck' ? 'getWorkflowDefinitionEdit' : 'getWorkflowDefinitionModel'
   return API[method]({id: record.id}).then(res => {
     if (res.code === '000000') {

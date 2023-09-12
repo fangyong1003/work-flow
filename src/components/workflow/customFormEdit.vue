@@ -89,11 +89,6 @@ function closeModal() {
 }
 
 function submit() {
-  let reg = /<\/?.+?\/?>/g;
-  let description = editForm.value.description.replace(reg, '');
-  if (description.length <= 0) {
-    editForm.value.description = description;
-  }
   editForm.value.description = formatRichTextBr(editForm.value.description);
   let params = Object.assign({}, editForm.value);
   if (modalType.value === 'edit') {

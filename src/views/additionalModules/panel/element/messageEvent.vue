@@ -24,6 +24,7 @@ import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 import {message} from "ant-design-vue";
 import API from "@/api/workflow";
 import {getWorkflowValue} from "@/utils/bpmnUtil";
+import {formatRichTextBr} from "@/utils";
 
 let props = defineProps({elementDetail: {type: Object, default: {}}, showType: {type: String, default: 'apply'}});
 let emit = defineEmits(['refreshConfig']);
@@ -35,6 +36,7 @@ let panelForm = ref({
 let messageOptions = ref([]);
 
 watch(() => panelForm.value, (val) => {
+  val.applyRemark = formatRichTextBr(val.applyRemark);
   emit('refreshConfig', val);
 }, {
   deep: true

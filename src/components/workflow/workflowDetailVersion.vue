@@ -151,22 +151,8 @@ let workflowConfigVisible = computed(() => {
   return tabsActiveKey.value === '2';
 });
 
-watch(() => editForm.value.approvalRemark, (val, oldVal) => {
-  let reg = /<\/?.+?\/?>/g;
-  let approvalRemark = editForm.value.approvalRemark.replace(reg, '');
-  if (approvalRemark.length <= 0) {
-    editForm.value.approvalRemark = approvalRemark;
-  }
-})
-
 function handleOperation(result) {
-  let reg = /<\/?.+?\/?>/g;
-  let approvalRemark = editForm.value.approvalRemark.replace(reg, '');
-  if (approvalRemark.length <= 0) {
-    editForm.value.approvalRemark = approvalRemark;
-  } else {
-    editForm.value.approvalRemark = formatRichTextBr(editForm.value.approvalRemark);
-  }
+  editForm.value.approvalRemark = formatRichTextBr(editForm.value.approvalRemark);
   editFormRef.value.validate().then(() => {
     let params = {
       workflowId: props.workflowDetail.id,

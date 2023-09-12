@@ -84,10 +84,17 @@ router.beforeEach((to, from, next) => {
       return;
     }
     if (window.localStorage.getItem('loginUserMsg') && JSON.parse(window.localStorage.getItem('loginUserMsg'))) {// 已登陆
-      let menuList = window.localStorage.getItem('loginRouter') ? JSON.parse(window.localStorage.getItem('loginRouter')) : [];
-      store.state.sidebarMenuList = menuList;
-      fnAddDynamicMenuRoutes(menuList);
-      next({...to, replace: true});
+      API.loginCheck().then(res => {//校验session是否过期
+        console.info(res)
+        if (res.code === '000000') {
+          let menuList = window.localStorage.getItem('loginRouter') ? JSON.parse(window.localStorage.getItem('loginRouter')) : [];
+          store.state.sidebarMenuList = menuList;
+          fnAddDynamicMenuRoutes(menuList);
+          next({...to, replace: true});
+        } else {
+          next({path: '/login'});
+        }
+      });
     } else {// 未登录
       if (to.path == '/login') {
         next({path: to.fullPath});
