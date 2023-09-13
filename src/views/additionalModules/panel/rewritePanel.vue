@@ -182,6 +182,14 @@ function addListener(modeler) {
           elementComponent[element.id].task = item;
         }
       });
+      if (Object.keys(elementComponent[element.id].task).length <= 0) {
+        let taskName = element.type.split(':')[1];
+        elementComponent[element.id].task = {
+          taskName: taskName,
+          taskNameZn: translate(taskName),
+          taskDefKey: element.id
+        };
+      }
     }
   });
 
@@ -226,6 +234,14 @@ const setCurrentElement = debounce((activatedElement) => {
   }
 
   if (activatedElement.type === 'label') {
+    reset();
+    sidebarFold.value = true;
+    isPanelMessage.value = false;
+    if (isExclusiveGateway(activatedElement)) {
+      if (activatedElement.id.indexOf('_label') !== -1) {
+        currentElementId.value = activatedElement.id.substring(0, activatedElement.id.indexOf('_label'));
+      }
+    }
     return;
   }
   sidebarFold.value = false;

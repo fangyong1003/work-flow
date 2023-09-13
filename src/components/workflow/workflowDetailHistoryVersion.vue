@@ -5,6 +5,12 @@
       <a-table :loading="loading" :data-source="tableInfo.dataSource" :columns="columns"
                :row-key="record => record.id" :pagination="false" :scroll="{x: 'max-content'}">
         <template #bodyCell="{ record, column }">
+          <template v-if="column.dataIndex === 'applyRemark'">
+            <span v-html="record.applyRemark"></span>
+          </template>
+          <template v-if="column.dataIndex === 'approvalResult'">
+            <span>{{ formatApprovalResult(record.approvalResult) }}</span>
+          </template>
           <template v-if="column.dataIndex === 'operation'">
             <a @click="openModal(record, 'detail')">查看</a>
           </template>
@@ -120,6 +126,17 @@ function goBack(isQuery) {
   toggle.value = 1;
   if (isQuery) {
     getList();
+  }
+}
+
+function formatApprovalResult(approvalResult) {
+  switch (approvalResult) {
+    case 'pass':
+      return '通过';
+    case 'reject':
+      return '不通过';
+    default:
+      return approvalResult;
   }
 }
 

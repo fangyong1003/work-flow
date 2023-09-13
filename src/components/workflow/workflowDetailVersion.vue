@@ -7,11 +7,11 @@
     <template #rightExtra>
       <a-row class="header">
         <a-button type="primary" @click="handleOperation('pass')"
-                  v-if="props.showType === 'approval' && hasBtnAuth($route.meta.permissions, 'workflow:manage:review')">
+                  v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:review') && operationBtnShow">
           通过
         </a-button>
         <a-button type="primary" @click="handleOperation('reject')"
-                  v-if="props.showType === 'approval' && hasBtnAuth($route.meta.permissions, 'workflow:manage:review')">
+                  v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:review') && operationBtnShow">
           不通过
         </a-button>
         <a-button @click="goBack(false)" v-if="props.showType !== 'detail'">关闭</a-button>
@@ -150,6 +150,10 @@ let quillEditorRef = ref();
 let workflowConfigVisible = computed(() => {
   return tabsActiveKey.value === '2';
 });
+
+let operationBtnShow = computed(() => {
+  return props.showType === 'approval' && tabsActiveKey.value === '1';
+})
 
 function handleOperation(result) {
   quillEditorRef.value.handleBlur();

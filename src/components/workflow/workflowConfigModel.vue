@@ -37,7 +37,7 @@ let bpmnModeler = null;
 let contextMenuRef = ref();
 
 onMounted(() => {
-  document.querySelector('.model').addEventListener('contextmenu', function (ev) {
+  document.querySelector('.model') && document.querySelector('.model').addEventListener('contextmenu', function (ev) {
     ev.preventDefault();
   });
 });

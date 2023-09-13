@@ -30,8 +30,9 @@ import CustomerQuillEditor from "@/components/common/customerQuillEditor.vue";
 import {formatRichTextBr} from "@/utils";
 import {useStore} from "vuex";
 
+let props = defineProps({saveXml: {type: Function}});
 let store = useStore();
-let emit = defineEmits(['getList']);
+let emit = defineEmits(['goBack']);
 let visible = ref(false);
 let record = ref({});
 let confirmLoading = ref(false);
@@ -69,9 +70,12 @@ function submit() {
   editForm.value.remark = formatRichTextBr(editForm.value.remark);
   editFormRef.value.validate().then(() => {
     if (operationType.value === 'online') {
-      processValidator().then(res => {
+      processValidator().then(async res => {
         if (res) {
-          handleSubmit();
+          let flag = await props.saveXml(true);
+          if (flag) {
+            handleSubmit();
+          }
         } else {
           closeModal();
         }
@@ -94,7 +98,7 @@ function handleSubmit() {
     confirmLoading.value = false;
     if (res.code === '000000') {
       closeModal();
-      emit('getList', true);
+      emit('goBack', true);
       message.success(res.msg);
     } else {
       message.error(res.msg);

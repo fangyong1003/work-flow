@@ -5,7 +5,7 @@
       <a-button type="primary" @click="processValidator"
                 v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:verify')">流程校验
       </a-button>
-      <a-button type="primary" @click="save"
+      <a-button type="primary" @click="() => save()"
                 v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:save')">保存
       </a-button>
       <a-button type="primary" @click="openModal('online')"
@@ -32,7 +32,7 @@
         <PlusOutlined @click="zoomIn"/>
       </div>
     </a-row>
-    <workflow-config-enable ref="workflowEnableRef" @get-list="isQuery => goBack(isQuery)"/>
+    <workflow-config-enable ref="workflowEnableRef" @go-back="isQuery => goBack(isQuery)"  :saveXml="() => save('online')"/>
   </div>
 </template>
 
@@ -109,7 +109,7 @@ function processValidator() {
   lintModule && lintModule.toggle();
 }
 
-async function save() {
+async function save(isOnline) {
   try {
     let {xml} = await store.state.bpmnModeler.modeler.saveXML();
     let submitInfo = workflowConfigModelRef.value.getSubmitInfo();
@@ -117,8 +117,11 @@ async function save() {
       return;
     }
     let params = {id: props.record.id, processKey: props.record.processKey, content: xml, tasks: submitInfo};
-    API.workflowDefinitionModel(params).then(res => {
+    return API.workflowDefinitionModel(params).then(res => {
       if (res.code === '000000') {
+        if(isOnline === 'online') {
+          return true
+        }
         message.success(res.msg);
         goBack(true);
       } else {
