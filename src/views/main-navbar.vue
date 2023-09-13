@@ -2,19 +2,21 @@
   <a-layout-header class="layout-header">
     <div class="logo"><img src="@/assets/img/logo.png"/></div>
     <span class="title">信管系统</span>
-    <a-dropdown class="dropdown-menu">
-      <div>
-        <img src="@/assets/img/download.png" style="margin-right: 32px;"/>
-        <img src="@/assets/img/userIcon.png"/>
-        <span class="desc">{{ $store.state.loginUserMsg ? $store.state.loginUserMsg.mobile.substring(7) : '' }}</span>
-        <DownOutlined/>
-      </div>
-      <template #overlay>
-        <a-menu>
-          <a-menu-item divided @click="logoutHandle">退出登录</a-menu-item>
-        </a-menu>
-      </template>
-    </a-dropdown>
+    <div class="right">
+      <img src="@/assets/img/download.png" style="margin-right: 32px;"/>
+      <a-dropdown class="dropdown-menu">
+        <div>
+          <img src="@/assets/img/userIcon.png"/>
+          <span class="desc">{{ $store.state.loginUserMsg ? $store.state.loginUserMsg.mobile.substring(7) : '' }}</span>
+          <DownOutlined/>
+        </div>
+        <template #overlay>
+          <a-menu>
+            <a-menu-item divided @click="logoutHandle">退出登录</a-menu-item>
+          </a-menu>
+        </template>
+      </a-dropdown>
+    </div>
   </a-layout-header>
 </template>
 <script setup>
@@ -76,11 +78,14 @@ let logoutHandle = () => {
     }
   }
 
-  .dropdown-menu {
+  .right {
     float: right;
     cursor: pointer;
     padding-right: 28px;
+  }
 
+  .dropdown-menu {
+    display: inline-block;
     .desc {
       margin: 0 5px 0 10px;
       color: #303133;

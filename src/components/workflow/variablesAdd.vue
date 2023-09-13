@@ -1,7 +1,7 @@
-<!--创建流程-新增-添加变量字段-->
+<!--创建流程-新增-添加变量-->
 <template>
   <a-modal v-model:visible="visible" :keyboard="false" :maskClosable="false" width="500px"
-           title="添加变量字段" :confirmLoading="confirmLoading" @ok="submit" @cancel="closeModal"
+           title="添加变量" :confirmLoading="confirmLoading" @ok="submit" @cancel="closeModal"
            class="ant-modal-min">
     <a-card :bordered="false">
       <a-form ref="editFormRef" :model="editForm" :rules="rules" :label-col="{style: {width: '90px'}}" labelWrap>
@@ -31,7 +31,7 @@
           <a-col :span="24">
             <a-form-item name="type" label="变量类型">
               <a-select v-model:value="editForm.type" placeholder="请选择" @change="typeChange">
-                <a-select-option value="text">字符串</a-select-option>
+                <a-select-option value="text">文本</a-select-option>
                 <a-select-option value="num">数值</a-select-option>
                 <template v-if="editForm.source === 'user'">
                   <a-select-option value="file">附件</a-select-option>
@@ -40,6 +40,14 @@
                   <a-select-option value="employee">选择员工</a-select-option>
                 </template>
               </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="24" v-if="editForm.type === 'file'">
+            <a-form-item name="options" label="附件类型">
+              <a-select v-model:value="editForm.allowValues" placeholder="请输入" show-search
+                        :filter-option="true" option-filter-prop="description"
+                        :options="filesTypeOption" mode="multiple"
+                        :field-names="{ label: 'description', value: 'extension' }"/>
             </a-form-item>
           </a-col>
           <a-col :span="24" v-if="editForm.type === 'dropbox' || editForm.type === 'checkbox'"
@@ -63,7 +71,9 @@
 
 <script setup>
 import {PlusCircleOutlined, MinusCircleOutlined} from '@ant-design/icons-vue';
-import {nextTick, reactive, ref} from "vue";
+import {nextTick, onMounted, reactive, ref} from "vue";
+import API from "@/api/workflow";
+import {message} from "ant-design-vue";
 
 let emit = defineEmits(['refreshMessage']);
 let visible = ref(false);
@@ -84,6 +94,22 @@ let editForm = ref({
   visible: true,
   allowValues: []
 });
+let filesTypeOption = ref([]);
+
+onMounted(() => {
+  getFilesTypes();
+});
+
+function getFilesTypes() {
+  API.getVariableFilesType().then(res => {
+    if (res.code === '000000') {
+      filesTypeOption.value = res.data || [];
+    } else {
+      filesTypeOption.value = [];
+      message.error(res.msg);
+    }
+  });
+}
 
 function openModal(detail) {
   visible.value = true;
@@ -98,7 +124,9 @@ function openModal(detail) {
         visible: detail.visible,
         allowValues: []
       };
-      if (detail.type === 'dropbox' || detail.type === 'checkbox') {
+      if (detail.type === 'file') {
+        editForm.value.allowValues = detail.allowValues
+      } else if (detail.type === 'dropbox' || detail.type === 'checkbox') {
         detail.allowValues.forEach(item => {
           editForm.value.allowValues.push({allowValue: item});
         });

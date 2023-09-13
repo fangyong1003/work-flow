@@ -2,7 +2,7 @@
 <template>
   <QuillEditor :theme="props.theme" :content-type="props.contentType" :toolbar="props.toolbar"
                :read-only="props.readOnly" :enable="props.enable" :placeholder="props.placeholder"
-               :content="props.content" @update:content="update" @blur="blur" ref="quillEditorRef"></QuillEditor>
+               :content="props.content" @update:content="update" @blur="handleBlur" ref="quillEditorRef"></QuillEditor>
 </template>
 
 <script setup>
@@ -34,7 +34,7 @@ function update(content) {
   emit('update:content', content);
 }
 
-function blur() {
+function handleBlur() {
   let quill = quillEditorRef.value.getQuill();
   let content = quill.getContents();
   if (content.ops.length === 1) {
@@ -50,7 +50,7 @@ function reset() {
   quillEditorRef && quillEditorRef.value.setContents('');
 }
 
-defineExpose({reset});
+defineExpose({reset, handleBlur});
 </script>
 
 <style scoped lang="less">

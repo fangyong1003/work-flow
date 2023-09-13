@@ -65,6 +65,7 @@ function closeModal() {
 }
 
 function submit() {
+  quillEditorRef.value.handleBlur();
   editForm.value.remark = formatRichTextBr(editForm.value.remark);
   editFormRef.value.validate().then(() => {
     if (operationType.value === 'online') {

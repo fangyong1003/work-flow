@@ -170,7 +170,7 @@ function closeModal() {
 
 function submit() {
   if (!editForm.value.defaultFlow && conditions.value.length <= 0) {
-    message.info('请添加至少一个出口条件');
+    message.info('请添加出口条件');
     return;
   }
   let params = Object.assign({}, editForm.value);

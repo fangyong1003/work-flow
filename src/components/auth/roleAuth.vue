@@ -130,6 +130,7 @@ function closeModal() {
 
 function submit() {
   let reg = /<\/?.+?\/?>/g;
+  quillEditorRef.value.handleBlur();
   if (showType.value === 'approval') {
     let approvalRemark = editForm.value.approvalRemark.replace(reg, '');
     if (approvalRemark.length <= 0) {

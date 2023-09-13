@@ -31,6 +31,11 @@ export function getEventDefinition(element) {
   return eventDefinitions && eventDefinitions[0];
 }
 
+/**
+ * 判断前置节点是否为条件网关
+ * @param element
+ * @returns {boolean}
+ */
 export function isExclusiveGateway(element) {
   let businessObject = getBusinessObject(element);
   if (businessObject.sourceRef) {

@@ -76,6 +76,7 @@ function closeModal() {
 }
 
 function submit() {
+  quillEditorRef.value.handleBlur();
   editForm.value.description = formatRichTextBr(editForm.value.description);
   let params = Object.assign({}, editForm.value);
   editFormRef.value.validate().then(() => {

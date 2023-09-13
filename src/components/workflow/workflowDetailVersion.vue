@@ -152,6 +152,7 @@ let workflowConfigVisible = computed(() => {
 });
 
 function handleOperation(result) {
+  quillEditorRef.value.handleBlur();
   editForm.value.approvalRemark = formatRichTextBr(editForm.value.approvalRemark);
   editFormRef.value.validate().then(() => {
     let params = {

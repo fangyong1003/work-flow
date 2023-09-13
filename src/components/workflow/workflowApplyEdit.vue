@@ -213,7 +213,9 @@ function refreshMessage(item) {
     visible: item.visible,
     allowValues: []
   };
-  if (item.type === 'dropbox' || item.type === 'checkbox') {
+  if (item.type === 'file') {
+    variable.allowValues = item.allowValues
+  } else if (item.type === 'dropbox' || item.type === 'checkbox') {
     item.allowValues.forEach(item => {
       variable.allowValues.push(item.allowValue);
     });

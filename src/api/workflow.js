@@ -58,5 +58,9 @@ export default {
   //表单是否关联
   workflowFormUsing: params => {
     return API.POST(`/workflows/${base}/form/using`, params);
+  },
+  //支持附件类型
+  getVariableFilesType: params => {
+    return API.GET(`/workflows/${base}/definition/variable/files`, params);
   }
 };

@@ -34,8 +34,10 @@ let panelForm = ref({
   applyRemark: '系统发起'
 });
 let messageOptions = ref([]);
+let quillEditorRef = ref();
 
 watch(() => panelForm.value, (val) => {
+  quillEditorRef.value.handleBlur();
   val.applyRemark = formatRichTextBr(val.applyRemark);
   emit('refreshConfig', val);
 }, {

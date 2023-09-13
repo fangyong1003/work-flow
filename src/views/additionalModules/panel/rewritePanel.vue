@@ -126,10 +126,9 @@ function addListener(modeler) {
   });
 
   // 监听选择事件，修改当前激活的元素以及表单
-  // modeler.on('selection.changed', (e) => {
-  //   let newSelection = e.newSelection
-  //   setCurrentElement(newSelection[0] || null);
-  // });
+  modeler.on('selection.changed', ({newSelection}) => {
+    setCurrentElement(newSelection[0] || null);
+  });
 
   modeler.on('element.changed', ({element}) => {
     let businessObject = getBusinessObject(element);
@@ -192,15 +191,14 @@ function addListener(modeler) {
     }
   });
 
-  // 监听选择事件，修改当前激活的元素以及表单
   modeler.on('element.click', ({element}) => {
     setCurrentElement(element);
   });
 
   modeler.on('element.dblclick', ({element}) => {
     if (isExclusiveGateway(element)) {
-      let elementId = element.id
-      if(element.id.indexOf('_label') !== -1) {
+      let elementId = element.id;
+      if (element.id.indexOf('_label') !== -1) {
         elementId = element.id.substring(0, element.id.indexOf('_label'));
       }
       exclusiveGatewayConditionRef && exclusiveGatewayConditionRef.value.openModal(elementComponent[elementId].task);
@@ -363,12 +361,13 @@ function getPanelInfo() {
     return;
   }
   let tasks = [];
-  let flag = false
+  let flag = false;
   Object.values(elementComponent).forEach(item => {
     let task = Object.assign({}, item.task);
     if (Object.keys(task).length > 0) {
-      if (task.taskName === 'SequenceFlow' && task?.config?.sequenceFlow.conditions.length <= 0) {
-        flag = true
+      if (task.taskName === 'SequenceFlow' && isExclusiveGateway(item.element) && (!task?.config?.sequenceFlow?.conditions || task?.config?.sequenceFlow?.conditions?.length <= 0)) {
+        flag = true;
+        return;
       }
       tasks.push(task);
     }

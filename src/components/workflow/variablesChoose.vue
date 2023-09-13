@@ -1,8 +1,7 @@
-<!--流程节点-人工审批-选择变量字段-->
+<!--流程节点-人工审批-选择变量-->
 <template>
   <a-modal v-model:visible="visible" :keyboard="false" :maskClosable="false" :width="$store.state.dialogWidth"
-           title="添加变量字段" :confirmLoading="confirmLoading" @ok="submit" @cancel="closeModal"
-           class="ant-modal-min">
+           title="选择变量" :confirmLoading="confirmLoading" @ok="submit" @cancel="closeModal">
     <a-card :bordered="false">
       <a-table :data-source="dataSource" :columns="columns"
                :scroll="{x: 'max-content'}" :pagination="false"
@@ -76,7 +75,6 @@ let variables = computed(() => {
 });
 
 function openModal(detail) {
-  debugger
   visible.value = true;
   dataSource.value = variables.value;
   if (detail && detail.length > 0) {
@@ -112,27 +110,5 @@ defineExpose({
 </script>
 
 <style scoped lang="less">
-.ant-modal-min {
-  .customer-checkbox {
-    position: absolute;
-    padding-top: 6px;
-    padding-left: 16px;
-    width: 80px;
-  }
 
-  .customer-anticon {
-    position: absolute;
-    line-height: 36px;
-    padding-left: 16px;
-    color: #595959;
-  }
-}
-
-.customer-form-item {
-  :deep(.ant-form-item) {
-    .ant-form-item-control:first-child:not([class^='ant-col-']):not([class*=' ant-col-']) {
-      margin-left: 110px;
-    }
-  }
-}
 </style>
