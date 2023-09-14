@@ -70,6 +70,7 @@ const bundle = {
   resolver: resolver,
   config: config
 }
+
 cache['bpmnlint/conditional-flows'] = rule_0
 cache['bpmnlint/end-event-required'] = rule_1
 cache['bpmnlint/event-sub-process-typed-start-event'] = rule_2

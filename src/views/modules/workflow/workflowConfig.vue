@@ -5,13 +5,13 @@
       <a-button type="primary" @click="processValidator"
                 v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:verify')">流程校验
       </a-button>
-      <a-button type="primary" @click="() => save()"
+      <a-button type="primary" @click="save('')" :loading="loading"
                 v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:save')">保存
       </a-button>
-      <a-button type="primary" @click="openModal('online')"
+      <a-button type="primary" @click="openModal('online')" :loading="loading"
                 v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:online')">上线
       </a-button>
-      <a-button type="primary" @click="openModal('offline')"
+      <a-button type="primary" @click="openModal('offline')" :loading="loading"
                 v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:offline')">下线
       </a-button>
       <a-button @click="goBack(false)">关闭</a-button>
@@ -32,7 +32,8 @@
         <PlusOutlined @click="zoomIn"/>
       </div>
     </a-row>
-    <workflow-config-enable ref="workflowEnableRef" @go-back="isQuery => goBack(isQuery)"  :saveXml="() => save('online')"/>
+    <workflow-config-enable ref="workflowEnableRef" @go-back="isQuery => goBack(isQuery)"
+                            :saveXml="() => save('online')"/>
   </div>
 </template>
 
@@ -52,8 +53,10 @@ let emit = defineEmits(['goBack']);
 let props = defineProps({
   visible: {type: Boolean, default: false},
   record: {type: Object},
-  showType: {type: String, default: 'apply'}
+  showType: {type: String, default: 'apply'},
+  workflowDetail: {type: Object, default: {}}
 });
+let loading = ref(false);
 let workflowEnableRef = ref();
 let workflowConfigModelRef = ref();
 let lintModule = null;
@@ -64,13 +67,19 @@ let currentScale = ref(1);
 
 watch(() => props.visible, (val) => {
   if (val) {
-    getWorkflowModel().then(detail => {
-      if (detail) {
-        nextTick(() => {
-          workflowConfigModelRef.value && workflowConfigModelRef.value.init(detail);
-        });
-      }
-    });
+    if (props.showType === 'apply') {
+      getWorkflowModel().then(detail => {
+        if (detail) {
+          nextTick(() => {
+            workflowConfigModelRef.value && workflowConfigModelRef.value.init(detail);
+          });
+        }
+      });
+    } else {
+      nextTick(() => {
+        workflowConfigModelRef.value && workflowConfigModelRef.value.init(props.workflowDetail);
+      });
+    }
   }
 }, {
   immediate: true
@@ -82,8 +91,6 @@ watch(() => store.state.bpmnModeler.modeler, (modeler) => {
       currentScale.value = viewbox.scale;
     });
   }
-}, {
-  deep: true
 });
 
 function getWorkflowModel() {
@@ -97,6 +104,7 @@ function getWorkflowModel() {
 }
 
 function goBack(isQuery) {
+  currentScale.value = 1;
   emit('goBack', isQuery);
 }
 
@@ -111,16 +119,21 @@ function processValidator() {
 
 async function save(isOnline) {
   try {
+    if (isOnline !== 'online') {
+      loading.value = true;
+    }
     let {xml} = await store.state.bpmnModeler.modeler.saveXML();
     let submitInfo = workflowConfigModelRef.value.getSubmitInfo();
     if (!submitInfo) {
+      loading.value = false;
       return;
     }
     let params = {id: props.record.id, processKey: props.record.processKey, content: xml, tasks: submitInfo};
     return API.workflowDefinitionModel(params).then(res => {
+      loading.value = false;
       if (res.code === '000000') {
-        if(isOnline === 'online') {
-          return true
+        if (isOnline === 'online') {
+          return true;
         }
         message.success(res.msg);
         goBack(true);
@@ -129,6 +142,7 @@ async function save(isOnline) {
       }
     });
   } catch (err) {
+    loading.value = false;
     console.error(err);
   }
 }

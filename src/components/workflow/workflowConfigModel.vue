@@ -21,7 +21,7 @@ import bpmnLint from '@/views/additionalModules/lint/bpmnlint';
 import translateLocale from '@/i18n/translateUtil';
 import {markRaw, onMounted, ref, watch} from "vue";
 import {useStore} from "vuex";
-import EmptyXML from '@/utils/emptyXML';
+import EmptyXML from '@/views/additionalModules/emptyXML';
 import RewritePaletteModule from '@/views/additionalModules/palette';
 import RewriteContextPadModule from '@/views/additionalModules/contextPad';
 import RewriteLabelEditingModule from '@/views/additionalModules/labelEditing';
@@ -46,8 +46,6 @@ watch(() => store.state.bpmnModeler.modeler, (modeler) => {
   if (modeler) {
     initContextMenu(modeler);
   }
-}, {
-  deep: true
 });
 
 function initContextMenu(modeler) {

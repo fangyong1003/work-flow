@@ -125,5 +125,5 @@ export default function ContextMenuOptions(element) {
     ];
   };
 
-  return !isAppendAction(element) ? getCurrentReplaceOptions(element) : getAllReplaceOptions();
+  return !isAppendAction(element) ? [] : getAllReplaceOptions();
 }

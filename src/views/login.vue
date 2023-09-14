@@ -235,6 +235,7 @@ export default {
       this.$store.dispatch('tokenAction', '');
       this.$store.dispatch('publicKeyAction', '');
       this.$store.dispatch('resetSidebarInfoAction');
+      this.$store.dispatch('bpmnModeler/setModeler', {modeler: undefined, showType: ''});
       window.SITE_CONFIG.dynamicMenuRoutes = [];
       window.SITE_CONFIG.dynamicMenuRoutesHasAdded = false;
     },

@@ -223,7 +223,7 @@ function reset() {
   };
 }
 
-// 设置选中元素，更新 store
+// 设置选中元素
 const setCurrentElement = debounce((activatedElement) => {
   tabsActiveKey.value = '1';
   if (!activatedElement || getEventType(activatedElement, 'bpmn:Process')) {

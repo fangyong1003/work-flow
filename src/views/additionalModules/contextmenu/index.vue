@@ -17,7 +17,7 @@
 import {ref} from 'vue';
 import translateLocale from '@/i18n/translateUtil';
 import {isAppendAction} from '@/views/additionalModules/utils';
-import ContextMenuOptions from '@/views/additionalModules/contextmenu/contextMenuOptions';
+import contextMenuOptions from '@/views/additionalModules/contextmenu/contextMenuOptions';
 import contextMenuActions from '@/views/additionalModules/contextmenu/contextMenuActions';
 import {useStore} from "vuex";
 
@@ -31,7 +31,7 @@ const {appendAction, replaceAction} = contextMenuActions();
 function initEventCallback(event, element) {
   currentElement = element || null;
   isAppend.value = isAppendAction(element);
-  currentReplaceOptions.value = ContextMenuOptions(element);
+  currentReplaceOptions.value = contextMenuOptions(element);
 }
 
 const triggerAction = (entry, event) => {

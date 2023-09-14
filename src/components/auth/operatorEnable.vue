@@ -94,19 +94,10 @@ function closeModal() {
 }
 
 function submit() {
-  let reg = /<\/?.+?\/?>/g;
   quillEditorRef.value.handleBlur();
   if (showType.value === 'approval') {
-    let approvalRemark = editForm.value.approvalRemark.replace(reg, '');
-    if (approvalRemark.length <= 0) {
-      editForm.value.approvalRemark = approvalRemark;
-    }
     editForm.value.approvalRemark = formatRichTextBr(editForm.value.approvalRemark);
   } else {
-    let applyRemark = editForm.value.applyRemark.replace(reg, '');
-    if (applyRemark.length <= 0) {
-      editForm.value.applyRemark = applyRemark;
-    }
     editForm.value.applyRemark = formatRichTextBr(editForm.value.applyRemark);
   }
   editFormRef.value.validate().then(() => {

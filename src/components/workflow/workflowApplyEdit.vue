@@ -60,7 +60,7 @@
                 <span>{{ record.allowValues?.join(',') }}</span>
               </template>
               <template v-else-if="column.dataIndex === 'operation'">
-                <a @click="deleteVariables(index)">删除</a>
+                <a @click="deleteVariables(index)" v-if="!record.used">删除</a>
               </template>
             </template>
           </a-table>

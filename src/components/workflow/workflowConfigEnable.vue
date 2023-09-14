@@ -12,7 +12,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item name="remark" label="申请说明" :rules="{required: true, message: '必填项'}">
+            <a-form-item name="remark" :label="operationType === 'online' ? '上线申请' : '下线说明'" :rules="{required: true, message: '必填项'}">
               <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.remark"></customerQuillEditor>
             </a-form-item>
           </a-col>
@@ -44,7 +44,7 @@ let editForm = ref({
 let quillEditorRef = ref();
 let operationType = ref('');
 let eventBus = null;
-let lintModule = null;
+let linting = null;
 
 function openModal(type, detail) {
   record.value = detail;
@@ -54,7 +54,7 @@ function openModal(type, detail) {
   });
   let modeler = store.state.bpmnModeler.modeler;
   eventBus = modeler?.get('eventBus');
-  lintModule = modeler?.get('linting');
+  linting = modeler?.get('linting');
   visible.value = true;
 }
 
@@ -69,20 +69,19 @@ function submit() {
   quillEditorRef.value.handleBlur();
   editForm.value.remark = formatRichTextBr(editForm.value.remark);
   editFormRef.value.validate().then(() => {
-    if (operationType.value === 'online') {
-      processValidator().then(async res => {
-        if (res) {
-          let flag = await props.saveXml(true);
-          if (flag) {
-            handleSubmit();
-          }
+    confirmLoading.value = true;
+    processValidator().then(async res => {
+      if (res) {
+        let flag = await props.saveXml(true);
+        if (flag) {
+          handleSubmit();
         } else {
           closeModal();
         }
-      });
-    } else {
-      handleSubmit();
-    }
+      } else {
+        closeModal();
+      }
+    });
   });
 }
 
@@ -93,7 +92,6 @@ function handleSubmit() {
     type: operationType.value,
     remark: editForm.value.remark
   };
-  confirmLoading.value = true;
   API.workflowDefinitionSubmit(params).then((res) => {
     confirmLoading.value = false;
     if (res.code === '000000') {
@@ -107,7 +105,7 @@ function handleSubmit() {
 }
 
 function processValidator() {
-  lintModule.update();
+  linting.update();
   return new Promise((resolve) => {
     eventBus.once('linting.completed', function (event) {
       let issues = event.issues;

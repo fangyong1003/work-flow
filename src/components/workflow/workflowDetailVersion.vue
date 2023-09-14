@@ -6,11 +6,11 @@
           :type="props.showType !== 'approval' ? 'card' : 'line'">
     <template #rightExtra>
       <a-row class="header">
-        <a-button type="primary" @click="handleOperation('pass')"
+        <a-button type="primary" @click="handleOperation('pass')" :loading="loading"
                   v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:review') && operationBtnShow">
           通过
         </a-button>
-        <a-button type="primary" @click="handleOperation('reject')"
+        <a-button type="primary" @click="handleOperation('reject')" :loading="loading"
                   v-if="hasBtnAuth($route.meta.permissions, 'workflow:manage:review') && operationBtnShow">
           不通过
         </a-button>
@@ -75,8 +75,8 @@
                 style="margin-top: 16px;">
           <a-row>
             <a-col :span="24">
-              <a-form-item name="approvalRemark" label="审批说明" :rules="{required: true, message: '必填项'}">
-                <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.approvalRemark"
+              <a-form-item name="remark" label="审批说明" :rules="{required: true, message: '必填项'}">
+                <customerQuillEditor ref="quillEditorRef" v-model:content="editForm.remark"
                                      placeholder="请输入审批说明，最多输入500个字"></customerQuillEditor>
               </a-form-item>
             </a-col>
@@ -85,7 +85,8 @@
       </a-card>
     </a-tab-pane>
     <a-tab-pane key="2" tab="流程配置">
-      <workflow-config :visible="workflowConfigVisible" :record="props.record" showType="detail"/>
+      <workflow-config :visible="workflowConfigVisible" :record="props.record" showType="detail"
+                       :workflowDetail="props.workflowDetail"/>
     </a-tab-pane>
   </a-tabs>
 </template>
@@ -104,6 +105,7 @@ let props = defineProps({
   workflowDetail: {type: Object},
   showType: {type: String, default: 'detail'}
 });
+let loading = ref(false);
 let tabsActiveKey = ref('1');
 let variablesColumns = [
   {
@@ -143,7 +145,7 @@ let variablesColumns = [
     align: 'center'
   }
 ];
-let editForm = ref({approvalRemark: ''});
+let editForm = ref({remark: ''});
 let editFormRef = ref();
 let quillEditorRef = ref();
 
@@ -153,19 +155,21 @@ let workflowConfigVisible = computed(() => {
 
 let operationBtnShow = computed(() => {
   return props.showType === 'approval' && tabsActiveKey.value === '1';
-})
+});
 
 function handleOperation(result) {
   quillEditorRef.value.handleBlur();
-  editForm.value.approvalRemark = formatRichTextBr(editForm.value.approvalRemark);
+  editForm.value.remark = formatRichTextBr(editForm.value.remark);
   editFormRef.value.validate().then(() => {
+    loading.value = true;
     let params = {
       workflowId: props.workflowDetail.id,
       processKey: props.workflowDetail.processKey,
-      approvalRemark: editForm.value.approvalRemark,
+      remark: editForm.value.remark,
       result: result
     };
     API.approvalWorkflowDefinition(params).then((res) => {
+      loading.value = false;
       if (res.code === '000000') {
         goBack(true);
       } else {

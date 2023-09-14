@@ -4,10 +4,7 @@
     <div class="operation-form-div" style="margin-bottom: 32px">
       <div :class="['message-title',{'btn-trigger': task.assignRules.length > 0}]">
         <span class="message-label ant-form-item-required">审批人:</span>
-        <plus-circle-outlined @click="openModal('approval')"
-                              v-if="props.showType !== 'detail'"/>
-        <!--        <edit-outlined @click="openModal('approval', task.assignRules[0])"-->
-        <!--                       v-if="props.showType !== 'detail' && task.assignRules.length > 0"/>-->
+        <plus-circle-outlined @click="openModal('approval')" v-if="props.showType !== 'detail'"/>
       </div>
       <template v-for="(item, index) in task.assignRules" :key="index">
         <template v-if="item.assignType === 'variable'">
