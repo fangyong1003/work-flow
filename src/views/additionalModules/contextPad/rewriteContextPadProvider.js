@@ -84,6 +84,18 @@ class RewriteContextPadProvider extends ContextPadProvider {
             'bpmn-icon-gateway-parallel customer-icon-context-pad',
             translate('Append ParallelGateway')
           ),
+          'append.inclusive-gateway': appendAction(
+            {
+              elementFactory,
+              create,
+              autoPlace,
+              translate
+            },
+            'bpmn:InclusiveGateway',
+            'model',
+            'bpmn-icon-gateway-or customer-icon-context-pad',
+            translate('Append InclusiveGateway')
+          ),
           'append.end-event': appendAction(
             {
               elementFactory,

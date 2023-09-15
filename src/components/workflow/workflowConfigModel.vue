@@ -94,7 +94,8 @@ function initModeler(detail) {
       linting: {
         active: true,
         bpmnlint: bpmnLint
-      }
+      },
+      // keyboard: {bindTo: document}
     });
   }
   store.dispatch('bpmnModeler/setModeler', {modeler: markRaw(bpmnModeler), showType: props.showType});

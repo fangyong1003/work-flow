@@ -128,6 +128,14 @@ class RewritePaletteProvider extends PaletteProvider {
         'gateway',
         'bpmn-icon-gateway-parallel',
         translate('Create ParallelGateway')
+      ),
+      'create.inclusive-gateway': createAction(
+        elementFactory,
+        create,
+        'bpmn:InclusiveGateway',
+        'gateway',
+        'bpmn-icon-gateway-or',
+        translate('Create InclusiveGateway')
       )
       // 'create.service-task': createAction(
       //   elementFactory,

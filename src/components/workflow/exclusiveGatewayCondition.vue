@@ -1,4 +1,4 @@
-<!--排他网关-条件配置-->
+<!--排他网关/相容网关-条件配置-->
 <template>
   <a-modal v-model:visible="visible" :keyboard="false" :maskClosable="false" :width="$store.state.dialogWidth"
            title="条件配置" :confirmLoading="confirmLoading" @ok="submit" @cancel="closeModal">
@@ -169,13 +169,22 @@ function closeModal() {
 }
 
 function submit() {
-  if (!editForm.value.defaultFlow && conditions.value.length <= 0) {
-    message.info('请添加出口条件');
-    return;
-  }
   let params = Object.assign({}, editForm.value);
   params.conditions = conditions.value;
   editFormRef.value.validate().then(() => {
+    if (conditions.value.length <= 0) {
+      message.info('提交失败，未添加条件');
+      return;
+    }
+    if (conditions.value.length > 0) {
+      let flag = conditions.value.some(condition => {
+        return condition.some(item => !item.variableCode || !item.logic || !item.checkValue);
+      });
+      if (flag) {
+        message.info('提交失败，内容未填写完整');
+        return;
+      }
+    }
     emit('refreshCondition', params);
     closeModal();
   }).catch(err => {
@@ -199,7 +208,7 @@ function deleteCondition(condition, subIndex, index) {
 }
 
 function variableCodeChange(value, option, subIndex, index) {
-  conditions.value[index][subIndex].variableType = option.type;
+  conditions.value[index][subIndex].variableType = option?.type ?? '';
 }
 
 defineExpose({

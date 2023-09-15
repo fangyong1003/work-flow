@@ -9,7 +9,7 @@ import rule_7 from 'bpmnlint/rules/no-disconnected'
 import rule_8 from 'bpmnlint/rules/no-duplicate-sequence-flows'
 import rule_9 from 'bpmnlint/rules/no-gateway-join-fork'
 import rule_10 from 'bpmnlint/rules/no-implicit-split'
-import rule_11 from 'bpmnlint/rules/no-inclusive-gateway'
+// import rule_11 from 'bpmnlint/rules/no-inclusive-gateway'
 import rule_12 from 'bpmnlint/rules/single-blank-start-event'
 import rule_13 from 'bpmnlint/rules/single-event-definition'
 import rule_14 from 'bpmnlint/rules/start-event-required'
@@ -54,7 +54,7 @@ const rules = {
   'no-duplicate-sequence-flows': 'error',
   'no-gateway-join-fork': 'error',
   'no-implicit-split': 'error',
-  'no-inclusive-gateway': 'error',
+  // 'no-inclusive-gateway': 'error',
   'single-blank-start-event': 'error',
   'single-event-definition': 'error',
   'start-event-required': 'error',
@@ -82,7 +82,7 @@ cache['bpmnlint/no-disconnected'] = rule_7
 cache['bpmnlint/no-duplicate-sequence-flows'] = rule_8
 cache['bpmnlint/no-gateway-join-fork'] = rule_9
 cache['bpmnlint/no-implicit-split'] = rule_10
-cache['bpmnlint/no-inclusive-gateway'] = rule_11
+// cache['bpmnlint/no-inclusive-gateway'] = rule_11
 cache['bpmnlint/single-blank-start-event'] = rule_12
 cache['bpmnlint/single-event-definition'] = rule_13
 cache['bpmnlint/start-event-required'] = rule_14

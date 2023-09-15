@@ -13,7 +13,7 @@ export default function ContextMenuOptions(element) {
   };
 
   let END_EVENT = {
-    label: 'End Event',
+    label: 'EndEvent',
     actionName: 'replace-with-none-end',
     className: 'bpmn-icon-end-event-none',
     target: {
@@ -33,7 +33,7 @@ export default function ContextMenuOptions(element) {
 
   let GATEWAY_EVENT = [
     {
-      label: 'Exclusive Gateway',
+      label: 'ExclusiveGateway',
       actionName: 'replace-with-exclusive-gateway',
       className: 'bpmn-icon-gateway-xor',
       target: {
@@ -41,11 +41,19 @@ export default function ContextMenuOptions(element) {
       }
     },
     {
-      label: 'Parallel Gateway',
+      label: 'ParallelGateway',
       actionName: 'replace-with-parallel-gateway',
       className: 'bpmn-icon-gateway-parallel',
       target: {
         type: 'bpmn:ParallelGateway'
+      }
+    },
+    {
+      label: 'InclusiveGateway',
+      actionName: 'replace-with-inclusive-gateway',
+      className: 'bpmn-icon-gateway-or',
+      target: {
+        type: 'bpmn:InclusiveGateway'
       }
     }
   ];
@@ -65,7 +73,7 @@ export default function ContextMenuOptions(element) {
       return [START_EVENT, END_EVENT];
     }
 
-    if (is(businessObject, 'bpmn:ExclusiveGateway') || is(businessObject, 'bpmn:ParallelGateway')) {
+    if (is(businessObject, 'bpmn:ExclusiveGateway') || is(businessObject, 'bpmn:ParallelGateway') || is(businessObject, 'bpmn:InclusiveGateway')) {
       return GATEWAY_EVENT;
     }
 
@@ -91,7 +99,7 @@ export default function ContextMenuOptions(element) {
         }
       },
       {
-        label: 'End Event',
+        label: 'EndEvent',
         actionName: 'replace-with-none-end',
         className: 'bpmn-icon-end-event-none',
         target: {
@@ -107,7 +115,7 @@ export default function ContextMenuOptions(element) {
         }
       },
       {
-        label: 'Exclusive Gateway',
+        label: 'ExclusiveGateway',
         actionName: 'replace-with-exclusive-gateway',
         className: 'bpmn-icon-gateway-xor',
         target: {
@@ -115,11 +123,19 @@ export default function ContextMenuOptions(element) {
         }
       },
       {
-        label: 'Parallel Gateway',
+        label: 'ParallelGateway',
         actionName: 'replace-with-parallel-gateway',
         className: 'bpmn-icon-gateway-parallel',
         target: {
           type: 'bpmn:ParallelGateway'
+        }
+      },
+      {
+        label: 'InclusiveGateway',
+        actionName: 'replace-with-inclusive-gateway',
+        className: 'bpmn-icon-gateway-or',
+        target: {
+          type: 'bpmn:InclusiveGateway'
         }
       }
     ];

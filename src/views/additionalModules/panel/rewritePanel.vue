@@ -307,7 +307,7 @@ function setCurrentComponents(element) {
       {value: '退回', label: '退回'},
       {value: '不通过', label: '不通过'}
     ];
-  } else if (getEventType(element, 'bpmn:ExclusiveGateway') || getEventType(element, 'bpmn:ParallelGateway')) {
+  } else if (getEventType(element, 'bpmn:ExclusiveGateway') || getEventType(element, 'bpmn:ParallelGateway') || getEventType(element, 'bpmn:InclusiveGateway')) {
     isShowMessage.value = false;
   } else if (getEventType(element, 'bpmn:ServiceTask')) {
     isShowMessage.value = false;

@@ -32,7 +32,7 @@ export function getEventDefinition(element) {
 }
 
 /**
- * 判断前置节点是否为条件网关
+ * 判断前置节点是否为条件网关或相容网关
  * @param element
  * @returns {boolean}
  */
@@ -40,7 +40,7 @@ export function isExclusiveGateway(element) {
   let businessObject = getBusinessObject(element);
   if (businessObject.sourceRef) {
     let sourceRefType = businessObject.sourceRef.$type;
-    return sourceRefType === 'bpmn:ExclusiveGateway'
+    return sourceRefType === 'bpmn:ExclusiveGateway' || sourceRefType === 'bpmn:InclusiveGateway'
   }
   return false
 }
