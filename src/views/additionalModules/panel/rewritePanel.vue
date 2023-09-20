@@ -377,19 +377,31 @@ function getPanelInfo() {
     return;
   }
   let tasks = [];
-  let flag = false;
-  Object.values(elementComponent).forEach(item => {
-    let task = Object.assign({}, item.task);
+  let flag = false, content = '';
+  for (let key in elementComponent) {
+    let element = elementComponent[key].element;
+    let task = Object.assign({}, elementComponent[key].task);
     if (Object.keys(task).length > 0) {
-      if (task.taskName === 'SequenceFlow' && isExclusiveGateway(item.element) && (!task?.config?.sequenceFlow?.conditions || task?.config?.sequenceFlow?.conditions?.length <= 0)) {
+      if (!task.taskNameZn) {
         flag = true;
-        return;
+        content = '请填写节点名称';
+        break;
+      }
+      if (task.taskName === 'UserTask' && (!task?.assignRules || task?.assignRules?.length <= 0)) {
+        flag = true;
+        content = '请添加审批人';
+        break;
+      }
+      if (task.taskName === 'SequenceFlow' && isExclusiveGateway(element) && (!task?.config?.sequenceFlow?.conditions || task?.config?.sequenceFlow?.conditions?.length <= 0)) {
+        flag = true;
+        content = '请添加出口条件';
+        break;
       }
       tasks.push(task);
     }
-  });
+  }
   if (flag) {
-    message.info('请添加出口条件');
+    message.info(content);
     return;
   }
   return tasks;
