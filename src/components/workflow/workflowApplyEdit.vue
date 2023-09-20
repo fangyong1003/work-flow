@@ -9,7 +9,7 @@
         <a-row>
           <a-col :span="12">
             <a-form-item name="processName" label="流程名称">
-              <a-input v-model:value.trim="editForm.processName" placeholder="请输入"></a-input>
+              <a-input v-model:value.trim="editForm.processName" placeholder="请输入" :maxlength="20"></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="12" class="rightCol">

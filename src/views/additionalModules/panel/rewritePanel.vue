@@ -289,8 +289,8 @@ function setCurrentComponents(element) {
     taskNameDisabled.value = true;
     renderComponent = {key: 'StartEvent', component: StartEvent};
     messageTriggerBtnOptions = [
-      {value: '撤回', label: '撤回'},
-      {value: '终止', label: '终止'}
+      {value: 'withdraw', label: '撤回'},
+      {value: 'terminate', label: '终止'}
     ];
   } else if (isMessageStartEvent(element)) {
     taskNameDisabled.value = true;
@@ -299,13 +299,13 @@ function setCurrentComponents(element) {
   } else if (getEventType(element, 'bpmn:EndEvent')) {
     taskNameDisabled.value = true;
     renderComponent = {key: 'EndEvent', component: EndEvent};
-    messageTriggerBtnOptions = [{value: '转发', label: '转发'}];
+    messageTriggerBtnOptions = [{value: 'forward', label: '转发'}];
   } else if (getEventType(element, 'bpmn:UserTask')) {
     renderComponent = {key: 'UserTask', component: UserTask};
     messageTriggerBtnOptions = [
-      {value: '同意', label: '同意'},
-      {value: '退回', label: '退回'},
-      {value: '不通过', label: '不通过'}
+      {value: 'pass', label: '同意'},
+      {value: 'back', label: '退回'},
+      {value: 'reject', label: '不通过'}
     ];
   } else if (getEventType(element, 'bpmn:ExclusiveGateway') || getEventType(element, 'bpmn:ParallelGateway') || getEventType(element, 'bpmn:InclusiveGateway')) {
     isShowMessage.value = false;

@@ -131,7 +131,7 @@ let editForm = ref({
 });
 let operatorNames = ref([]);
 let groupNames = ref([]);
-let channelsOptions = ['企业微信', '短信'];
+let channelsOptions = ['企业微信'];
 let roleOption = ref([]);
 let operatorOption = ref([]);
 

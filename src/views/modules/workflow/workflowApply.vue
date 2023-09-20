@@ -13,10 +13,16 @@
                       :options="statusOptions"></a-select>
           </a-form-item>
           <a-form-item name="assignee" label="审批人">
-            <a-input v-model:value.trim="tableInfo.queryForm.assignee" placeholder="请输入"></a-input>
+            <a-select v-model:value="tableInfo.queryForm.assignee" placeholder="请选择" allow-clear
+                      :options="operatorOption"
+                      :filter-option="true" option-filter-prop="name"
+                      :field-names="{ label: 'name', value: 'operatorNo' }"></a-select>
           </a-form-item>
           <a-form-item name="assignGroup" label="审批角色" v-show="expand">
-            <a-input v-model:value.trim="tableInfo.queryForm.assignGroup" placeholder="请输入"></a-input>
+            <a-select v-model:value="tableInfo.queryForm.assignGroup" placeholder="请选择" allow-clear
+                      :options="roleOption"
+                      show-search :field-names="{ label: 'name', value: 'roleNo' }"
+                      :filter-option="true" option-filter-prop="name"/>
           </a-form-item>
           <a-form-item noStyle>
             <div class="ant-form-item-btn">
@@ -155,7 +161,7 @@ let tableInfo = reactive({
   total: 0,
   pageSize: 10,
   pageNum: 1,
-  queryForm: {processName: '', status: '', assignee: '', assignGroup: ''}
+  queryForm: {processName: '', status: '', assignee: undefined, assignGroup: undefined}
 });
 let statusOptions = [
   {label: '全部', value: ''},
@@ -170,10 +176,12 @@ let workflowApplyEditRef = ref();
 let currentSelectRecord = ref({});
 let workflowDetail = ref({});
 let roleOption = ref([]);
+let operatorOption = ref([]);
 
 onMounted(() => {
   getList();
   getRoles();
+  getOperators();
 });
 
 function getRoles() {
@@ -184,6 +192,17 @@ function getRoles() {
     } else {
       roleOption.value = [];
       message.error(res.msg);
+    }
+  });
+}
+
+function getOperators() {
+  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
+  UserAPI.getAllOperatorList({companyNo: userInfo.companyNo, name: ''}).then(res => {
+    if (res.code === '000000') {
+      operatorOption.value = res.data || [];
+    } else {
+      operatorOption.value = [];
     }
   });
 }
@@ -259,7 +278,7 @@ function openModal(record, type) {
 }
 
 function getWorkflowModel(record, type) {
-  let method = type === 'reCheck' ? 'getWorkflowDefinitionEdit' : 'getWorkflowDefinitionModel'
+  let method = type === 'reCheck' ? 'getWorkflowDefinitionEdit' : 'getWorkflowDefinitionModel';
   return API[method]({id: record.id}).then(res => {
     if (res.code === '000000') {
       return res.data;

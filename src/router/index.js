@@ -85,7 +85,6 @@ router.beforeEach((to, from, next) => {
     }
     if (window.localStorage.getItem('loginUserMsg') && JSON.parse(window.localStorage.getItem('loginUserMsg'))) {// 已登陆
       API.loginCheck().then(res => {//校验session是否过期
-        console.info(res)
         if (res.code === '000000') {
           let menuList = window.localStorage.getItem('loginRouter') ? JSON.parse(window.localStorage.getItem('loginRouter')) : [];
           store.state.sidebarMenuList = menuList;

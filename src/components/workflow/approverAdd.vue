@@ -18,7 +18,7 @@
           </a-col>
           <a-col :span="24" v-if="editForm.assignType === 'assignee'">
             <a-form-item name="assignCode" label="指定人员">
-              <a-select v-model:value="editForm.assignCode" placeholder="请输入" show-search mode="multiple"
+              <a-select v-model:value="editForm.assignCode" placeholder="请选择" show-search mode="multiple"
                         :filter-option="true" option-filter-prop="name"
                         :options="operatorOption"
                         :field-names="{ label: 'name', value: 'operatorNo' }"
