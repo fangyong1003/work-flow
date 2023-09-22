@@ -123,7 +123,7 @@ async function save(isOnline) {
       loading.value = true;
     }
     let {xml} = await store.state.bpmnModeler.modeler.saveXML();
-    let submitInfo = workflowConfigModelRef.value.getSubmitInfo();
+    let submitInfo = workflowConfigModelRef.value.getSubmitInfo(isOnline);
     if (!submitInfo) {
       loading.value = false;
       return;

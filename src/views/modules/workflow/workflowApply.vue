@@ -107,14 +107,14 @@ let buttons = [
 ];
 let columns = [
   {
-    title: '流程编码',
-    dataIndex: 'processKey',
-    key: 'processKey'
-  },
-  {
     title: '流程名称',
     dataIndex: 'processName',
     key: 'processName'
+  },
+  {
+    title: '流程编码',
+    dataIndex: 'processKey',
+    key: 'processKey'
   },
   {
     title: '创建人',

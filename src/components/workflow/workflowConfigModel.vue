@@ -108,8 +108,8 @@ function createDiagram(xml) {
   bpmnModeler.importXML(xmlString);
 }
 
-function getSubmitInfo() {
-  return rewritePanelRef.value.getPanelInfo();
+function getSubmitInfo(isOnline) {
+  return rewritePanelRef.value.getPanelInfo(isOnline);
 }
 
 defineExpose({

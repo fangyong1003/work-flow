@@ -8,7 +8,8 @@
       <a-tabs v-model:activeKey="tabsActiveKey" @tabClick="tabClick">
         <a-tab-pane tab="节点设置" key="1">
           <a-card :bordered="false" class="ant-form-card">
-            <a-form layout="vertical" labelWrap :model="panelForm" :rules="rules" style="margin-bottom: 32px">
+            <a-form ref='panelFormRef' layout="vertical" labelWrap :model="panelForm" :rules="rules"
+                    style="margin-bottom: 32px">
               <a-form-item name="taskNameZn" label="节点名称:">
                 <a-input v-model:value.trim="panelForm.taskNameZn" placeholder="请输入"
                          :disabled="taskNameDisabled || props.showType === 'detail'" @change="taskNameChange"></a-input>
@@ -85,6 +86,7 @@ let panelForm = ref({
   taskNameZn: '',
   taskDefKey: ''
 });
+let panelFormRef = ref();
 let currentElementId = ref('');
 let elementComponent = markRaw({});
 let elementComponentRefs = ref();
@@ -272,6 +274,9 @@ const setCurrentElement = debounce((activatedElement) => {
       taskNameZn: task.taskNameZn,
       taskDefKey: task.taskDefKey
     };
+    nextTick(() => {
+      panelFormRef.value && panelFormRef.value.validate(['taskNameZn']);
+    });
   }
 
   setCurrentComponents(activatedElement);
@@ -340,6 +345,8 @@ function tabClick(targetKey) {
 function taskNameChange(event) {
   let value = event.currentTarget.value;
   let activeElement = store.state.bpmnModeler.activeElement;
+  let task = elementComponent[currentElementId.value].task;
+  task.taskNameZn = value;
   if (getEventType(activeElement, 'bpmn:UserTask')) {
     setNameValue(activeElement, value, store.state.bpmnModeler.modeling);
   }
@@ -371,7 +378,7 @@ function refreshCondition(sequenceFlow) {
   }
 }
 
-function getPanelInfo() {
+function getPanelInfo(isOnline) {
   if (Object.keys(elementComponent).length <= 0) {
     message.info('请添加至少一个流程节点');
     return;
@@ -387,15 +394,17 @@ function getPanelInfo() {
         content = '请填写节点名称';
         break;
       }
-      if (task.taskName === 'UserTask' && (!task?.assignRules || task?.assignRules?.length <= 0)) {
-        flag = true;
-        content = '请添加审批人';
-        break;
-      }
-      if (task.taskName === 'SequenceFlow' && isExclusiveGateway(element) && (!task?.config?.sequenceFlow?.conditions || task?.config?.sequenceFlow?.conditions?.length <= 0)) {
-        flag = true;
-        content = '请添加出口条件';
-        break;
+      if (isOnline === 'online') {
+        if (task.taskName === 'UserTask' && (!task?.assignRules || task?.assignRules?.length <= 0)) {
+          flag = true;
+          content = '请添加审批人';
+          break;
+        }
+        if (task.taskName === 'SequenceFlow' && isExclusiveGateway(element) && (!task?.config?.sequenceFlow?.conditions || task?.config?.sequenceFlow?.conditions?.length <= 0)) {
+          flag = true;
+          content = '请添加出口条件';
+          break;
+        }
       }
       tasks.push(task);
     }
