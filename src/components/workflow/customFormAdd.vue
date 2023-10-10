@@ -6,11 +6,11 @@
       <a-form ref="editFormRef" :model="editForm" :rules="rules" :label-col="{style: {width: '110px'}}" labelWrap>
         <a-row>
           <a-col :span="24">
-            <a-form-item name="type" label="定制页面名称">
-              <a-select v-model:value="editForm.type" placeholder="请选择"
+            <a-form-item name="code" label="定制页面名称">
+              <a-select v-model:value="editForm.code" placeholder="请选择"
                         show-search :filter-option="true"
                         :options="formOption" option-filter-prop="name"
-                        :field-names="{ label: 'name', value: 'type' }"
+                        :field-names="{ label: 'name', value: 'code' }"
                         @change="customFormChange"/>
             </a-form-item>
           </a-col>
@@ -38,7 +38,7 @@ let confirmLoading = ref(false);
 let editFormRef = ref();
 let quillEditorRef = ref();
 let rules = reactive({
-  type: [{required: true, message: '必填项'}]
+  code: [{required: true, message: '必填项'}]
 });
 let editForm = ref({
   code: '',
@@ -103,7 +103,7 @@ function getFormList() {
 }
 
 function customFormChange(value, option) {
-  editForm.value.code = option.code;
+  editForm.value.type = option.type;
   editForm.value.name = option.name;
   editForm.value.description = option.description;
 }

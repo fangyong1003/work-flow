@@ -35,8 +35,10 @@
                 <a-select-option value="num">数值</a-select-option>
                 <template v-if="editForm.source === 'user'">
                   <a-select-option value="file">附件</a-select-option>
-                  <a-select-option value="dropbox">下拉框</a-select-option>
-                  <a-select-option value="checkbox">多选框</a-select-option>
+                  <a-select-option value="dropbox">下拉单选框</a-select-option>
+                  <a-select-option value="multiselect">下拉多选框</a-select-option>
+                  <a-select-option value="radiobutton">单选按钮</a-select-option>
+                  <a-select-option value="checkbox">复选框</a-select-option>
                   <a-select-option value="employee">选择员工</a-select-option>
                 </template>
               </a-select>
@@ -50,7 +52,8 @@
                         :field-names="{ label: 'description', value: 'extension' }"/>
             </a-form-item>
           </a-col>
-          <a-col :span="24" v-if="editForm.type === 'dropbox' || editForm.type === 'checkbox'"
+          <a-col :span="24"
+                 v-if="editForm.type === 'dropbox' || editForm.type === 'multiselect' || editForm.type === 'radiobutton' || editForm.type === 'checkbox'"
                  class="customer-form-item">
             <a-form-item v-for="(item, index) in editForm.allowValues" :key="index"
                          :label="index === 0 ? '变量选项' : ''"
@@ -125,8 +128,8 @@ function openModal(detail) {
         allowValues: []
       };
       if (detail.type === 'file') {
-        editForm.value.allowValues = detail.allowValues
-      } else if (detail.type === 'dropbox' || detail.type === 'checkbox') {
+        editForm.value.allowValues = detail.allowValues;
+      } else if (detail.type === 'dropbox' || detail.type === 'multiselect' || detail.type === 'radiobutton' || detail.type === 'checkbox') {
         detail.allowValues.forEach(item => {
           editForm.value.allowValues.push({allowValue: item});
         });
@@ -156,7 +159,7 @@ function submit() {
 
 function typeChange(value) {
   editForm.value.allowValues = [];
-  if (value === 'dropbox' || value === 'checkbox') {
+  if (value === 'dropbox' || value === 'multiselect' || value === 'radiobutton' || value === 'checkbox') {
     editForm.value.allowValues = [{allowValue: ''}];
   }
 }

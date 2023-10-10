@@ -215,7 +215,7 @@ function refreshMessage(item) {
   };
   if (item.type === 'file') {
     variable.allowValues = item.allowValues
-  } else if (item.type === 'dropbox' || item.type === 'checkbox') {
+  } else if (item.type === 'dropbox' || item.type === 'multiselect' || item.type === 'radiobutton' || item.type === 'checkbox') {
     item.allowValues.forEach(item => {
       variable.allowValues.push(item.allowValue);
     });
@@ -232,9 +232,13 @@ function formatType(type) {
     case 'file':
       return '附件';
     case 'dropbox':
-      return '下拉框';
+      return '下拉单选框';
+    case 'multiselect':
+      return '下拉多选框';
+    case 'radiobutton':
+      return '单选按钮';
     case 'checkbox':
-      return '多选框';
+      return '复选框';
     case 'employee':
       return '选择员工';
     default:

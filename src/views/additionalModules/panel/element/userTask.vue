@@ -114,11 +114,6 @@
               {{ item.allowValues.join(',') }}
             </a-tooltip>
           </div>
-          <!--          <div class="trigger-icon" v-if="props.showType !== 'detail'">-->
-          <!--            <edit-outlined style="padding-right: 13px" @click="() => openModal('variables', item, index)"/>-->
-          <!--            <delete-outlined style="padding-right: 13px" @click="deleteVariables('variables', {index})"/>-->
-          <!--            <a-switch v-model:checked="item.visible"/>-->
-          <!--          </div>-->
         </div>
       </template>
     </div>
@@ -141,6 +136,9 @@
                 :field-names="{ label: 'name', value: 'roleNo' }" mode="multiple"
                 :filter-option="true" option-filter-prop="name" :options="roleOption"
                 :disabled="props.showType === 'detail'"/>
+    </a-form-item>
+    <a-form-item name="extensionCode" label="扩展字段:">
+      <a-input v-model:value.trim="panelForm.extensionCode" placeholder="请输入"></a-input>
     </a-form-item>
   </a-form>
   <approver-add ref="approverAddRef" @refresh-message="item => refreshMessage(item)"
@@ -180,7 +178,8 @@ let panelForm = ref({
   approverAuto: false,
   desensitizeResult: false,
   desensitizeApprover: false,
-  sensitiveGroups: []
+  sensitiveGroups: [],
+  extensionCode: ''
 });
 let rules = {
   approver: [{required: true, message: '必填项'}],
@@ -220,7 +219,8 @@ function init(options) {
       approverAuto,
       desensitizeResult,
       desensitizeApprover,
-      sensitiveGroups
+      sensitiveGroups,
+      extensionCode,
     } = props.elementDetail?.config || {};
     panelForm.value.taskType = taskType ?? 'exclusive';
     panelForm.value.enablePass = enablePass ?? true;
@@ -232,6 +232,7 @@ function init(options) {
     panelForm.value.desensitizeResult = desensitizeResult ?? false;
     panelForm.value.desensitizeApprover = desensitizeApprover ?? false;
     panelForm.value.sensitiveGroups = sensitiveGroups ?? [];
+    panelForm.value.extensionCode = extensionCode;
   }
 }
 
@@ -334,9 +335,13 @@ function formatTypes(type) {
     case 'file':
       return '附件';
     case 'dropbox':
-      return '下拉框';
+      return '下拉单选框';
+    case 'multiselect':
+      return '下拉多选框';
+    case 'radiobutton':
+      return '单选按钮';
     case 'checkbox':
-      return '多选框';
+      return '复选框';
     case 'employee':
       return '选择员工';
     default:

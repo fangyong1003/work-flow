@@ -203,9 +203,13 @@ function formatType(type) {
     case 'file':
       return '附件';
     case 'dropbox':
-      return '下拉框';
+      return '下拉单选框';
+    case 'multiselect':
+      return '下拉多选框';
+    case 'radiobutton':
+      return '单选按钮';
     case 'checkbox':
-      return '多选框';
+      return '复选框';
     case 'employee':
       return '选择员工';
     default:
