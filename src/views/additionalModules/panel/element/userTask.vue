@@ -86,7 +86,10 @@
                               v-if="props.showType !== 'detail' && Object.keys(task.customForm).length === 0"/>
       </div>
       <div class="variable-trigger" v-if="Object.keys(task.customForm).length > 0">
-        <span class="trigger-value">{{ task.customForm.name }}</span>
+        <span class="trigger-value"
+              :style="{paddingRight: props.showType === 'detail' ? '8px' : '',maxWidth: props.showType === 'detail' ? '' : '75%'}">
+          {{ task.customForm.name }}
+        </span>
         <div class="trigger-icon" v-if="props.showType !== 'detail'">
           <edit-outlined style="padding-right: 13px" @click="() => openModal('customForm', task.customForm)"/>
           <delete-outlined style="padding-right: 13px" @click="deleteVariables('customForm', {})"/>
@@ -220,7 +223,7 @@ function init(options) {
       desensitizeResult,
       desensitizeApprover,
       sensitiveGroups,
-      extensionCode,
+      extensionCode
     } = props.elementDetail?.config || {};
     panelForm.value.taskType = taskType ?? 'exclusive';
     panelForm.value.enablePass = enablePass ?? true;
