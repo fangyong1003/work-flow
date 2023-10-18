@@ -171,7 +171,7 @@ function formatNoticerTypes(noticerTypes) {
       case 'group':
         noticerTypeLabels.push('指定角色');
         break;
-      case 'applier':
+      case 'applicant':
         noticerTypeLabels.push('申请人');
         break;
       case 'all':

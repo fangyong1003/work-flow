@@ -29,7 +29,7 @@
                         @change="noticerTypesChange" :show-search="false">
                 <a-select-option value="oper">指定人员</a-select-option>
                 <a-select-option value="group">指定角色</a-select-option>
-                <a-select-option value="applier">申请人</a-select-option>
+                <a-select-option value="applicant">申请人</a-select-option>
                 <a-select-option value="all">所有审批人</a-select-option>
                 <a-select-option value="currentApplier" v-if="messageType === 'timeout'">当前审批人</a-select-option>
               </a-select>
