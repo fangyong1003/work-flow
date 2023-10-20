@@ -60,7 +60,7 @@
                 <span>{{ record.allowValues?.join(',') }}</span>
               </template>
               <template v-else-if="column.dataIndex === 'operation'">
-                <a @click="addVariable(record)">编辑</a>
+                <a @click="addVariable(record, index)">编辑</a>
                 <a @click="deleteVariables(index)" v-if="!record.used">删除</a>
               </template>
             </template>
@@ -140,6 +140,8 @@ let columns = [
 ];
 let dataSource = ref([]);
 let variablesRef = ref();
+let currentVariable = ref({});
+let currentVariableIndex = ref();
 
 function openModal(type, detail) {
   modalType.value = type;
@@ -196,7 +198,9 @@ function limitChange(event) {
   }
 }
 
-function addVariable(record) {
+function addVariable(record = {}, index) {
+  currentVariable.value = record;
+  currentVariableIndex.value = index;
   variablesRef.value.openModal(record);
 }
 
@@ -212,16 +216,21 @@ function refreshMessage(item) {
     mandatory: item.mandatory,
     type: item.type,
     visible: item.visible,
-    allowValues: []
+    allowValues: [],
+    used: currentVariable.value.used
   };
   if (item.type === 'file') {
-    variable.allowValues = item.allowValues
+    variable.allowValues = item.allowValues;
   } else if (item.type === 'dropbox' || item.type === 'multiselect' || item.type === 'radiobutton' || item.type === 'checkbox') {
     item.allowValues.forEach(item => {
       variable.allowValues.push(item.allowValue);
     });
   }
-  dataSource.value.push(variable);
+  if (currentVariableIndex.value) {
+    dataSource.value.splice(currentVariableIndex.value, 1, variable);
+  } else {
+    dataSource.value.push(variable);
+  }
 }
 
 function formatType(type) {
