@@ -39,7 +39,7 @@
       </a-form>
       <a-row>
         <a-col :span="12" style="margin-bottom: 20px">
-          <a-button type="primary" @click="addVariable">新增变量</a-button>
+          <a-button type="primary" @click="addVariable()">新增变量</a-button>
         </a-col>
         <a-col :span="24" style="margin-bottom: 20px">
           <a-table bordered :data-source="dataSource" :columns="columns"
@@ -60,6 +60,7 @@
                 <span>{{ record.allowValues?.join(',') }}</span>
               </template>
               <template v-else-if="column.dataIndex === 'operation'">
+                <a @click="addVariable(record)">编辑</a>
                 <a @click="deleteVariables(index)" v-if="!record.used">删除</a>
               </template>
             </template>
@@ -195,8 +196,8 @@ function limitChange(event) {
   }
 }
 
-function addVariable() {
-  variablesRef.value.openModal();
+function addVariable(record) {
+  variablesRef.value.openModal(record);
 }
 
 function deleteVariables(index) {
