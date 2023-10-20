@@ -226,7 +226,7 @@ function refreshMessage(item) {
       variable.allowValues.push(item.allowValue);
     });
   }
-  if (currentVariableIndex.value) {
+  if (currentVariableIndex.value !== undefined) {
     dataSource.value.splice(currentVariableIndex.value, 1, variable);
   } else {
     dataSource.value.push(variable);
