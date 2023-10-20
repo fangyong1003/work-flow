@@ -136,7 +136,7 @@ async function save(isOnline) {
           return true;
         }
         message.success(res.msg);
-        goBack(true);
+        // goBack(true);
       } else {
         message.error(res.msg);
       }

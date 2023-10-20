@@ -72,7 +72,7 @@ function submit() {
     confirmLoading.value = true;
     processValidator().then(async res => {
       if (res) {
-        let flag = await props.saveXml(true);
+        let flag = await props.saveXml();
         if (flag) {
           handleSubmit();
         } else {
