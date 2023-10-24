@@ -68,7 +68,7 @@ let visible = ref(false);
 let confirmLoading = ref(false);
 let editFormRef = ref();
 let rules = reactive({
-  companyName: [{required: true, message: '必填项'}],
+  companyNo: [{required: true, message: '必填项'}],
   assignType: [{required: true, message: '必填项'}],
   assignCode: [{required: true, message: '必填项'}],
   variableCode: [{required: true, message: '必填项'}]
