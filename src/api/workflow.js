@@ -62,5 +62,9 @@ export default {
   //支持附件类型
   getVariableFilesType: params => {
     return API.GET(`/workflows/${base}/definition/variable/files`, params);
+  },
+  //公司列表
+  getDefinitionCompanies: params => {
+    return API.GET(`/workflows/${base}/definition/companies`, params);
   }
 };

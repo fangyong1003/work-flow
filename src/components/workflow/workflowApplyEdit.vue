@@ -38,7 +38,7 @@
         </a-row>
       </a-form>
       <a-row>
-        <a-col :span="12" style="margin-bottom: 20px">
+        <a-col :span="12" :style="{marginBottom: dataSource?.length > 0 ? '20px' : ''}">
           <a-button type="primary" @click="addVariable()">新增变量</a-button>
         </a-col>
         <a-col :span="24" style="margin-bottom: 20px">

@@ -274,7 +274,8 @@ function refreshMessage(item) {
     if (item.assignType === 'variable') {
       params.assignValues.push({
         code: item.variableCode,
-        name: item.variableName
+        name: item.variableName,
+        companyNo: item.companyNo
       });
     } else if (item.assignType === 'assignee' || item.assignType === 'group') {
       let assignValues = [];
@@ -284,7 +285,7 @@ function refreshMessage(item) {
         if (item.assignType === 'group' && assignCode.operatorName) {
           name = `${assignCode.name}(${assignCode.operatorName})`;
         }
-        assignValues.push({code: code, name: name});
+        assignValues.push({code: code, name: name, companyNo: item.companyNo});
       });
       params.assignValues = assignValues;
     }

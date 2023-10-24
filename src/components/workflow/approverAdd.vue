@@ -6,8 +6,10 @@
       <a-form ref="editFormRef" :model="editForm" :rules="rules" :label-col="{style: {width: '90px'}}" labelWrap>
         <a-row>
           <a-col :span="24">
-            <a-form-item name="companyName" label="企业名称">
-              <a-input v-model:value.trim="editForm.companyName" placeholder="请输入" disabled></a-input>
+            <a-form-item name="companyNo" label="企业名称">
+              <a-select v-model:value="editForm.companyNo" placeholder="请选择" :options="companyOption"
+                        :field-names="{ label: 'companyName', value: 'companyNo' }"
+                        @change="companyChange"></a-select>
             </a-form-item>
           </a-col>
           <a-col :span="24">
@@ -55,9 +57,10 @@
 </template>
 
 <script setup>
-import {computed, nextTick, onMounted, reactive, ref} from "vue";
+import {computed, nextTick, onMounted, reactive, ref, watch} from "vue";
 import {message} from 'ant-design-vue';
 import UserAPI from "@/api/user";
+import API from "@/api/workflow";
 
 let props = defineProps({globalVariables: {type: Array, default: () => []}});
 let emit = defineEmits(['refreshMessage']);
@@ -71,8 +74,9 @@ let rules = reactive({
   variableCode: [{required: true, message: '必填项'}]
 });
 let editForm = ref({
+  companyNo: undefined,
   companyName: '',
-  assignType: '',
+  assignType: undefined,
   assignCode: [],
   assignCodeArr: [],
   variableCode: '',
@@ -92,10 +96,20 @@ let assignTypeOptions = [
 ];
 let roleOption = ref([]);
 let operatorOption = ref([]);
+let companyOption = ref([]);
 
 onMounted(() => {
-  getRoles();
-  getOperators();
+  getCompanies();
+});
+
+watch([() => editForm.value.companyNo, () => editForm.value.assignType], ([companyNo, assignType]) => {
+  if (companyNo) {
+    if (assignType === 'assignee') {
+      getOperators();
+    } else if (assignType === 'group') {
+      getRoles();
+    }
+  }
 });
 
 let variables = computed(() => {
@@ -158,9 +172,19 @@ function submit() {
   });
 }
 
+function getCompanies() {
+  API.getDefinitionCompanies().then(res => {
+    if (res.code === '000000') {
+      companyOption.value = res.data || [];
+    } else {
+      companyOption.value = [];
+      message.error(res.msg);
+    }
+  });
+}
+
 function getRoles() {
-  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
-  UserAPI.getAllRoleList({companyNo: userInfo.companyNo, roleName: '', roleStatus: ''}).then(res => {
+  UserAPI.getAllRoleList({companyNo: editForm.value.companyNo, roleName: '', roleStatus: ''}).then(res => {
     if (res.code === '000000') {
       roleOption.value = res.data || [];
     } else {
@@ -171,14 +195,18 @@ function getRoles() {
 }
 
 function getOperators() {
-  let userInfo = JSON.parse(window.localStorage.getItem('loginUserMsg'));
-  UserAPI.getAllOperatorList({companyNo: userInfo.companyNo, name: ''}).then(res => {
+  UserAPI.getAllOperatorList({companyNo: editForm.value.companyNo, name: ''}).then(res => {
     if (res.code === '000000') {
       operatorOption.value = res.data || [];
     } else {
       operatorOption.value = [];
     }
   });
+}
+
+function companyChange(value, option) {
+  editForm.value.companyNo = value;
+  editForm.value.companyName = option.name;
 }
 
 function assignTypeChange() {
