@@ -28,7 +28,7 @@ spec:
             defaultMode: 420
       containers: 
         - name: fronted-znjf-workflow-admin
-          image: harbor.znjf33.cn:6134/credit-prod/fronted-znjf-workflow-admin
+          image: harbor.znjf33.cn:6134/znjf-web/fronted-znjf-workflow-admin
           ports:
             - name: http
               containerPort: 80
