@@ -71,7 +71,7 @@ metadata:
   annotations:
     kubesphere.io/creator: admin
 data:
-  workflow-test.znjf33.cn.conf: |-
+  workflow-pre.znjf33.cn.conf: |-
     server {
             listen          80;
             listen          443;
