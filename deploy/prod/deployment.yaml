@@ -38,7 +38,7 @@ spec:
               mountPath: /etc/nginx/conf.d
           imagePullPolicy: Always
       imagePullSecrets:
-        - name: harborregistrykey
+        - name: regcred
   strategy:
     type: RollingUpdate
     rollingUpdate:
