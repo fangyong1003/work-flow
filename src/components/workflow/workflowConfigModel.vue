@@ -18,6 +18,8 @@ import gridModule from 'diagram-js-grid';
 //流程校验
 import lintModule from 'bpmn-js-bpmnlint';
 import bpmnLint from '@/views/additionalModules/lint/bpmnlint';
+//移动画布
+import moveCanvasModule from 'diagram-js/lib/navigation/movecanvas'
 import translateLocale from '@/i18n/translateUtil';
 import {markRaw, onMounted, ref, watch} from "vue";
 import {useStore} from "vuex";
@@ -76,7 +78,8 @@ function initModeler(detail) {
       additionalModules: [
         translateLocaleModule,
         minimapModule,
-        gridModule
+        gridModule,
+        moveCanvasModule
       ]
     });
   } else {

@@ -21,6 +21,7 @@
     "bpmn-js-properties-panel": "^4.0.0",
     "bpmnlint": "^9.2.0",
     "dayjs": "^1.11.7",
+    "diagram-js": "^13.4.0",
     "diagram-js-grid": "^0.2.0",
     "diagram-js-minimap": "^4.1.0",
     "echarts": "^5.4.2",

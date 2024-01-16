@@ -9,7 +9,7 @@
         <a-row>
           <a-col :span="24">
             <a-form-item name="name" label="定制页面名称">
-              <a-input v-model:value="editForm.name" placeholder="请输入"></a-input>
+              <a-input v-model:value.trim="editForm.name" placeholder="请输入"></a-input>
               <div class="tip">建议命名规则：流程名称-页面名称</div>
             </a-form-item>
           </a-col>
@@ -20,7 +20,7 @@
           </a-col>
           <a-col :span="24">
             <a-form-item name="url" label="链接地址">
-              <a-input v-model:value="editForm.url" placeholder="请输入"></a-input>
+              <a-input v-model:value.trim="editForm.url" placeholder="请输入"></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="24">

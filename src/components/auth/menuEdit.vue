@@ -15,7 +15,7 @@
           </a-col>
           <a-col :span="12" class="rightCol">
             <a-form-item name="name" :label="editForm.type === '4' ? '按钮名称' : '菜单名称'">
-              <a-input v-model:value="editForm.name" placeholder="请输入" @change="handleChange"
+              <a-input v-model:value.trim="editForm.name" placeholder="请输入" @change="handleChange"
                        :maxlength="nameMaxlength"></a-input>
             </a-form-item>
           </a-col>
@@ -28,29 +28,29 @@
           </a-col>
           <a-col :span="12" class="rightCol">
             <a-form-item name="sort" label="排序">
-              <a-input v-model:value="editForm.sort" placeholder="请输入" @change="handleChange"></a-input>
+              <a-input v-model:value.trim="editForm.sort" placeholder="请输入" @change="handleChange"></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="24">
             <a-form-item name="href" label="链接地址">
-              <a-input v-model:value="editForm.href" placeholder="请输入"
+              <a-input v-model:value.trim="editForm.href" placeholder="请输入"
                        :disabled="editForm.type === '4'" @change="handleChange"></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="24">
             <a-form-item name="path" label="目录地址">
-              <a-input v-model:value="editForm.path" placeholder="请输入"
+              <a-input v-model:value.trim="editForm.path" placeholder="请输入"
                        :disabled="editForm.type === '4'" @change="handleChange"></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="24">
             <a-form-item name="remark" label="菜单说明">
-              <a-input v-model:value="editForm.remark" placeholder="请输入" @change="handleChange"></a-input>
+              <a-input v-model:value.trim="editForm.remark" placeholder="请输入" @change="handleChange"></a-input>
             </a-form-item>
           </a-col>
           <a-col :span="24">
             <a-form-item name="permsNo" label="菜单权限">
-              <a-input v-model:value="editForm.permsNo" placeholder="请与后端开发确认后填写"
+              <a-input v-model:value.trim="editForm.permsNo" placeholder="请与后端开发确认后填写"
                        @change="handleChange"></a-input>
             </a-form-item>
           </a-col>
