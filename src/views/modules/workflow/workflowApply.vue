@@ -214,6 +214,7 @@ function search() {
 
 function reset() {
   queryFormRef.value.resetFields();
+  tableInfo.queryForm = {processName: '', status: '', assignee: undefined, assignGroup: undefined};
   getList();
 }
 
