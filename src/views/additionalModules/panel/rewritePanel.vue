@@ -49,7 +49,7 @@
 
 <script setup>
 import {RightOutlined, LeftOutlined} from '@ant-design/icons-vue';
-import {markRaw, nextTick, onMounted, ref} from "vue";
+import {markRaw, nextTick, onMounted, ref, toRaw} from "vue";
 import {debounce} from 'lodash-es';
 import {useStore} from "vuex";
 import {message} from "ant-design-vue";
@@ -373,7 +373,7 @@ function refreshCondition(sequenceFlow) {
   let task = elementComponent[currentElementId.value]?.task;
   if (task) {
     let activeElement = elementComponent[currentElementId.value]?.element;
-    setNameValue(activeElement, sequenceFlow.flowName, store.state.bpmnModeler.modeling);
+    setNameValue(activeElement, sequenceFlow.flowName, toRaw(store.state.bpmnModeler.modeling));
     task.config = {...task.config, sequenceFlow: {...task?.config?.sequenceFlow, ...sequenceFlow}};
   }
 }
