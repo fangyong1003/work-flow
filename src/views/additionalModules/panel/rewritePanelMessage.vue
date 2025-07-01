@@ -142,6 +142,7 @@ function deleteMessage(type, index) {
   } else {
     messageTriggers.value.timeoutTrigger.splice(index, 1);
   }
+  emit('refreshMessage', messageTriggers.value);
 }
 
 function refreshMessage(message) {
